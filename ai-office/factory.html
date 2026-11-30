@@ -241,8 +241,9 @@ document.getElementById('hall').innerHTML=hall();
 function ironHall(){
   const IL=1.1,IDp=.58,GAPI=.1,GW=4*IL,GH=2*IDp+GAPI,GP=4.5;
   const QL=1.0,QDp=.6,QX=GW+1.0,QWID=1.4,ZW=QX+QWID+.4;
-  const AX=1.0,AY=2.2,BY=AY+8*GP+2.4;
-  const XW=AX+ZW+.8,YD=BY+7*GP+.6;
+  const S=QDp+4*QL+QDp,UG=2.0,UP=S+UG;               // 한 구역 = 아이롱 2그룹 + Final QC 1그룹이 같은 길이(S)로 열을 맞춤
+  const AX=1.0,AY=2.2,BY=AY+4*UP+1.4;
+  const XW=AX+ZW+.8,YD=BY+4*UP+.2;
   const out=shell(XW,YD,'아이롱 · 120대 + Final QC (A 8그룹 / B 7그룹)',13);
   const items=[];let irons=0,fq=0,sets=0;
   const addI=(d,sv)=>items.push({d,s:sv});
@@ -255,7 +256,7 @@ function ironHall(){
   const qtab=(wx,wy,w,d,r,zn)=>{fq++;return `<g data-fq="1" data-zone="${zn}" data-set="${zn}-${sets}">`+[[.06,.06],[w-.16,.06],[.06,d-.16],[w-.16,d-.16]].map(([a,b])=>bx(wx+a,wy+b,.1,.1,10.5,'#9aa3b2')).join('')+bx(wx,wy,w,d,1.6,'#eef1f4',10.5)+bx(wx+.08,wy+.08,w-.16,d-.16,.8,'#fff3a8',12.1)+bx(wx+w/2-.2,wy+d/2-.16,.4,.32,1.6,rollC2[(r+sets)%8],12.9)+`</g>`;};
   for(const [zn,gx,cnt,zy] of [['A',AX,8,AY],['B',AX,7,BY]]){
     for(let n=0;n<cnt;n++){
-      const gy=zy+n*GP,lab=`${zn}-${String(n+1).padStart(2,'0')}`;
+      const m=n>>1,u0=zy+m*UP,gy=(n%2===1)?u0+S-GH:(n===cnt-1?u0+(S-GH)/2:u0),lab=`${zn}-${String(n+1).padStart(2,'0')}`;
       for(const row of [0,1]){
         const y=gy+(row?IDp+GAPI:0);
         for(let k=0;k<4;k++){const x=gx+k*IL;irons++;
@@ -265,13 +266,9 @@ function ironHall(){
       const q=P(gx-.1,gy+GH+.95);
       addI(gx+gy+GH+9,`<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="7" font-weight="800" fill="#2b3550">${lab}</text>`);
       if(n%2===0){
-        sets++;const pair=(n+1<cnt)?2:1,span=pair===2?GP+GH:GH,cy=gy+span/2;
-        const ox=gx+QX+.05,oy=cy-(QDp+4*QL+QDp)/2;     // 블록: 세로 4테이블 + 양끝 가로 2테이블
+        sets++;
+        const ox=gx+QX+.05,oy=u0;     // 블록: 세로 4테이블 + 양끝 가로 2테이블
         const colx=[ox+.05,ox+.05+QDp];                  // 세로 테이블 2줄(맞댐): x폭 QDp
-        if(n+2<cnt){const blk=QDp+4*QL+QDp,a0=oy+blk+.55,a1=oy+2*GP-.55,x0=ox-.9,x1=ox+1.2+.9;
-          out.push(poly([P(x0,a0),P(x1,a0),P(x1,a1),P(x0,a1)],'rgba(255,255,255,.28)'));
-          out.push(poly([P(x0,a0),P(x1,a0),P(x1,a0+.06),P(x0,a0+.06)],'#e8b923'));out.push(poly([P(x0,a1-.06),P(x1,a1-.06),P(x1,a1),P(x0,a1)],'#e8b923'));
-          out.push(floorText(x1-.9,a0+.5,'통로',8,'#1f2937'));}
         const y0=oy+QDp;                                // 중앙 4개의 시작 y
         for(let c=0;c<2;c++)for(let t=0;t<4;t++){const wx=colx[c],wy=y0+t*QL;
           addI(wx+QDp+wy+QL,qtab(wx,wy,QDp,QL,c*4+t,zn));}
