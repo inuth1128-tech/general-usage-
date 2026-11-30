@@ -235,49 +235,47 @@ function hall(){
 }
 document.getElementById('hall').innerHTML=hall();
 
-/* ---------- 아이롱반: 120대 = A존 8그룹(64) + B존 7그룹(56). 그룹마다 1열로 세로 배치.
-   그룹 = 세로 방향 아이롱 테이블 4대 + 맞은편 4대. 옆에 Final QC(가로 방향 10테이블: 4×2열 맞댐 + 좌·우 1개)가 2그룹당 1세트 ---------- */
+/* ---------- 아이롱반: 120대 = A존 8그룹(64) + B존 7그룹(56). 그룹은 세로로 1열 배치.
+   아이롱 테이블 = 가로 방향(길이가 x축). 그룹 = 가로 4대 한 줄 + 맞은편 4대 한 줄.
+   Final QC = 세로 방향(길이가 y축) 10테이블: 4×2열 맞댐 + 위·아래 1개씩. 2그룹당 1세트, 그룹 바로 오른쪽 ---------- */
 function ironHall(){
-  const IL=1.1,IDp=.58,GAPI=1.4,GH=4*IL,GP=5.0,GWID=IDp*2+GAPI;
-  const QW=1.3,QD=.6,QSTEP=.75,QGAP=.7,QX=GWID+.5,QTOT=QW+QGAP+2*QW+QGAP+QW,ZW=QX+QTOT;
+  const IL=1.1,IDp=.58,GAPI=1.4,GW=4*IL,GH=2*IDp+GAPI,GP=3.2;
+  const QL=1.3,QDp=.6,QSTEP=.75,QGAP=.45,QX=GW+.5,QSPAN=QL+QGAP+2*QL+QGAP+QL,QWID=3*QSTEP+QDp,ZW=QX+QWID+.2;
   const AX=1.0,BX=AX+ZW+1.6,AY=1.8;
-  const XW=BX+ZW+.8,YD=AY+8*GP+.6;
+  const XW=BX+ZW+.8,YD=AY+8*GP+.8;
   const out=shell(XW,YD,'아이롱 · 120대 + Final QC (A 8그룹 / B 7그룹)',13);
   const items=[];let irons=0,fq=0,sets=0;
   const addI=(d,sv)=>items.push({d,s:sv});
   const bx=(x,y,w,d,h,hex,z0=0)=>box(x,y,w,d,h,colr(hex),z0);
   const stand_=(x,y,k,sh2)=>addI(x+y+.15,stand(x,y,k,sh2));
+  const rollC2=['#e4572e','#3a86ff','#f4b400','#2ec4b6','#8a5cf6','#ef476f','#8bc34a','#f5f5f0'];
   out.push(floorText(AX,AY-1.2,'A존 · 8그룹 (64대)',10,'#1f2937'));
   out.push(floorText(BX,AY-1.2,'B존 · 7그룹 (56대)',10,'#1f2937'));
   out.push(poly([P(BX-.8,0),P(BX-.8+.07,0),P(BX-.8+.07,YD),P(BX-.8,YD)],'#e8b923'));
-  let gid=0;
-  for(const [zn,gx0,cnt] of [['A',AX,8],['B',BX,7]]){
+  for(const [zn,gx,cnt] of [['A',AX,8],['B',BX,7]]){
     for(let n=0;n<cnt;n++){
-      gid++;const gx=gx0,gy=AY+n*GP,lab=`${zn}-${String(n+1).padStart(2,'0')}`;
-      for(const col of [0,1]){
-        const x=gx+(col?IDp+GAPI:0);
-        for(let k=0;k<4;k++){const y=gy+k*IL;irons++;
-          addI(x+IDp+y+IL-.12,`<g data-i="1" data-zone="${zn}" data-group="${lab}">`+bx(x,y+.06,IDp,IL-.12,10,'#f2f2ee')+bx(x,y+.06,IDp,IL-.12,1,'#9aa3b2',10)+bx(x+.1,y+.3,.32,.45,3.4,'#c8ced8',11)+bx(x+.14,y+.34,.1,.1,2,'#ef476f',14.4)+`</g>`);
-          const wx=col?x-.42:x+IDp+.42;
-          stand_(wx,y+IL/2+.18,k+n+col,col?'#7bb6e8':'#6aa8e0');}
+      const gy=AY+n*GP,lab=`${zn}-${String(n+1).padStart(2,'0')}`;
+      for(const row of [0,1]){
+        const y=gy+(row?IDp+GAPI:0);
+        for(let k=0;k<4;k++){const x=gx+k*IL;irons++;
+          addI(x+IL-.06+y+IDp,`<g data-i="1" data-zone="${zn}" data-group="${lab}">`+bx(x+.06,y,IL-.12,IDp,10,'#f2f2ee')+bx(x+.06,y,IL-.12,IDp,1,'#9aa3b2',10)+bx(x+.3,y+.1,.45,.32,3.4,'#c8ced8',11)+bx(x+.34,y+.14,.1,.1,2,'#ef476f',14.4)+`</g>`);
+          stand_(x+IL/2,row?y-.42:y+IDp+.42,k+n+row,row?'#7bb6e8':'#6aa8e0');}
       }
       const q=P(gx-.1,gy+GH+.1);
       addI(gx+gy+GH+9,`<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="7" font-weight="800" fill="#2b3550">${lab}</text>`);
-      // Final QC 세트: 2개 그룹당 1세트(그 쌍의 첫 그룹에서 그림)
       if(n%2===0){
-        sets++;const pair=(n+1<cnt)?2:1,span=pair===2?GP+GH:GH,cy=gy+span/2,bxq=gx+QX;
-        const qt=(x,y,r)=>{fq++;return `<g data-fq="1" data-zone="${zn}" data-set="${zn}-${sets}">`+bx(x+.06,y+.06,.1,.1,10.5,'#9aa3b2')+bx(x+QW-.16,y+.06,.1,.1,10.5,'#9aa3b2')+bx(x+.06,y+QD-.16,.1,.1,10.5,'#9aa3b2')+bx(x+QW-.16,y+QD-.16,.1,.1,10.5,'#9aa3b2')+bx(x,y,QW,QD,1.6,'#eef1f4',10.5)+bx(x+.12,y+.08,QW-.24,QD-.16,.8,'#fff3a8',12.1)+bx(x+.45,y+.14,.45,.3,1.6,rollC2[(r+sets)%8],12.9)+`</g>`;};
-        const rollC2=['#e4572e','#3a86ff','#f4b400','#2ec4b6','#8a5cf6','#ef476f','#8bc34a','#f5f5f0'];
-        const rowsY=r=>cy-1.5-QD/2+r*QSTEP;
-        const xa=bxq+QW+QGAP,xb=xa+QW;
-        for(let r=0;r<4;r++){
-          addI(xa+QW+rowsY(r)+QD,qt(xa,rowsY(r),r));addI(xb+QW+rowsY(r)+QD,qt(xb,rowsY(r),r+4));
-          stand_(xa-.35,rowsY(r)+QD/2+.1,r+sets,'#6aa8e0');stand_(xb+QW+.35,rowsY(r)+QD/2+.1,r+sets+2,'#7bb6e8');}
-        const ym=cy-QD/2;
-        addI(bxq+QW+ym+QD,qt(bxq,ym,8));addI(xb+QW+QGAP+QW+ym+QD,qt(xb+QW+QGAP,ym,9));
-        stand_(bxq+QW/2,ym+QD+.4,sets,'#6aa8e0');stand_(xb+QW+QGAP+QW/2,ym+QD+.4,sets+1,'#7bb6e8');
-        const lq=P(bxq,cy-2.6);
-        addI(bxq+cy,`<text transform="matrix(1,.5,0,1,${lq[0].toFixed(1)},${lq[1].toFixed(1)})" ${FONT} font-size="8" font-weight="800" fill="#0f5132">Final QC ${zn}-${Math.ceil((n+1)/2)}</text>`);
+        sets++;const pair=(n+1<cnt)?2:1,span=pair===2?GP+GH:GH,cy=gy+span/2,ox=gx+QX,oy=cy-QSPAN/2;
+        // 세로 방향 테이블: 월드에서 x폭=QDp, y길이=QL
+        const qt=(wx,wy,r)=>{fq++;return `<g data-fq="1" data-zone="${zn}" data-set="${zn}-${sets}">`+[[.06,.06],[QDp-.16,.06],[.06,QL-.16],[QDp-.16,QL-.16]].map(([a,b])=>bx(wx+a,wy+b,.1,.1,10.5,'#9aa3b2')).join('')+bx(wx,wy,QDp,QL,1.6,'#eef1f4',10.5)+bx(wx+.08,wy+.12,QDp-.16,QL-.24,.8,'#fff3a8',12.1)+bx(wx+.14,wy+.4,.32,.45,1.6,rollC2[(r+sets)%8],12.9)+`</g>`;};
+        const uA=QL+QGAP,uB=uA+QL,uBot=uB+QL+QGAP;
+        for(let r=0;r<4;r++){const wx=ox+r*QSTEP;
+          addI(wx+QDp+oy+uA+QL,qt(wx,oy+uA,r));addI(wx+QDp+oy+uB+QL,qt(wx,oy+uB,r+4));
+          stand_(wx+QDp/2+.1,oy+uA-.35,r+sets,'#6aa8e0');stand_(wx+QDp/2+.1,oy+uB+QL+.35,r+sets+2,'#7bb6e8');}
+        const exx=ox+1.5*QSTEP;
+        addI(exx+QDp+oy+QL,qt(exx,oy,8));addI(exx+QDp+oy+uBot+QL,qt(exx,oy+uBot,9));
+        stand_(exx+QDp+.4,oy+QL/2,sets,'#6aa8e0');stand_(exx+QDp+.4,oy+uBot+QL/2,sets+1,'#7bb6e8');
+        const lq=P(ox,oy-.3);
+        addI(ox+oy,`<text transform="matrix(1,.5,0,1,${lq[0].toFixed(1)},${lq[1].toFixed(1)})" ${FONT} font-size="8" font-weight="800" fill="#0f5132">Final QC ${zn}-${Math.ceil((n+1)/2)}</text>`);
       }
     }
   }
