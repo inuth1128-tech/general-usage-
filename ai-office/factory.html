@@ -17,7 +17,8 @@ main{background:linear-gradient(#9aa5b8,#7f8ba0);padding:12px 0 24px}
 h2{margin:10px 16px 4px;font-size:15px;color:#101727}
 h2 small{font-weight:400;color:#2b3550;margin-left:8px}
 .scroll{overflow-x:auto;padding:0 8px}
-.scroll svg{display:block;width:100%;min-width:1100px;height:auto}
+.scroll svg{display:block;width:100%;min-width:1500px;height:auto}
+#iron svg{min-width:900px;max-width:1100px}
 #rooms svg{width:100%;height:auto;display:block;max-width:1300px;margin:0 auto}
 footer{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#101727;border-top:1px solid #243049}
 .chip{font-size:12px;padding:3px 10px;border-radius:99px;background:#18223a;border:1px solid #2a3a5c;color:#cfd8ea;display:flex;gap:6px;align-items:center}
@@ -26,7 +27,7 @@ footer{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#101727;b
 </head>
 <body>
 <header><h1>🧵 AI 봉제공장</h1><span class="note">이미지 시안 — 구역별 단면 방. 움직임·상태 표시는 아직 없음</span></header>
-<main><h2>봉제반 <small id="hallInfo"></small></h2><div class="scroll"><div id="hall"></div></div><h2>그 밖의 구역 <small>원단창고 → 재단 → (봉제반) → QC → 아이롱 → 패킹</small></h2><div class="scroll" id="rooms"></div></main>
+<main><h2>봉제반 + Endline QC <small id="hallInfo"></small></h2><div class="scroll"><div id="hall"></div></div><h2>아이롱반 <small id="ironInfo"></small></h2><div class="scroll"><div id="iron"></div></div><h2>그 밖의 구역 <small>원단창고 · 재단 · Final QC · 패킹</small></h2><div class="scroll" id="rooms"></div></main>
 <footer id="legend"></footer>
 <script>
 (()=>{
@@ -48,7 +49,7 @@ const SKIN=['#f2c9a5','#e0aa80','#c98f66'],HAIR=['#2a1c14','#1a1a1a','#5a3a22'],
 
 const ZONES=[
  {n:'원단창고',c:'#d9b56a',id:'fab'},{n:'재단',c:'#6aa8e0',id:'cut'},
- {n:'QC',c:'#6fcf97',id:'qc'},{n:'아이롱',c:'#b997e0',id:'iron'},{n:'패킹',c:'#f0c15a',id:'pack'}];
+ {n:'Final QC',c:'#6fcf97',id:'qc'},{n:'패킹',c:'#f0c15a',id:'pack'}];
 
 function room(z){
   const out=[],objs=[];
@@ -167,61 +168,113 @@ function room(z){
 }
 
 
-/* ---------- 봉제반 홀: 24개 라인 × 라인당 미싱 31대 ---------- */
-const LINES=24,PER_LINE=31;
-function hall(){
-  const XW=19.6,YD=33,X0=.9,X1=19.2,PITCH=(X1-X0)/PER_LINE,PY=1.3,Y1=1.4;
-  const out=[],rollC=['#e4572e','#3a86ff','#f4b400','#2ec4b6','#8a5cf6','#ef476f','#8bc34a','#f5f5f0'];
-  const WH2=100;
+
+/* ---------- 공통: 큰 홀(바닥+뒷벽 2면+창문+표지) ---------- */
+function shell(XW,YD,sign,wallW){
+  const out=[],WH2=100;
   out.push(poly([P(0,YD,0),P(XW,YD,0),P(XW,YD,-14),P(0,YD,-14)],'#586172'));
   out.push(poly([P(XW,0,0),P(XW,YD,0),P(XW,YD,-14),P(XW,0,-14)],'#444c5c'));
-  for(let i=0;i<Math.ceil(XW);i++)for(let j=0;j<YD;j++){const a=Math.min(1,XW-i);
-    out.push(poly([P(i,j),P(i+a,j),P(i+a,j+1),P(i,j+1)],(i+j)&1?'#a3abb8':'#9aa2af'));}
+  for(let i=0;i<Math.ceil(XW);i++)for(let j=0;j<Math.ceil(YD);j++){const a=Math.min(1,XW-i),b=Math.min(1,YD-j);
+    out.push(poly([P(i,j),P(i+a,j),P(i+a,j+b),P(i,j+b)],(i+j)&1?'#a3abb8':'#9aa2af'));}
   out.push(poly([P(0,0,0),P(0,YD,0),P(0,YD,WH2),P(0,0,WH2)],'#e6e5df'));
   out.push(poly([P(0,0,0),P(XW,0,0),P(XW,0,WH2),P(0,0,WH2)],'#d4d3cc'));
   out.push(poly([P(0,0,0),P(0,YD,0),P(0,YD,6),P(0,0,6)],'rgba(0,0,0,.12)'));
   out.push(poly([P(0,0,0),P(XW,0,0),P(XW,0,6),P(0,0,6)],'rgba(0,0,0,.14)'));
   out.push(poly([P(-.2,-.2,WH2),P(XW,-.2,WH2),P(XW,0,WH2),P(0,0,WH2)],'#f4f3ee'));
   out.push(poly([P(-.2,-.2,WH2),P(0,0,WH2),P(0,YD,WH2),P(-.2,YD,WH2)],'#f4f3ee'));
-  // 창문
-  for(let k=0;k<5;k++){const a=1.2+k*3.6;out.push(poly([P(a,0,28),P(a+2.6,0,28),P(a+2.6,0,62),P(a,0,62)],'#cfe6f5','stroke="#8d97a5" stroke-width="2"'));}
-  for(let k=0;k<7;k++){const a=1.4+k*4.5;out.push(poly([P(0,a,28),P(0,a+3,28),P(0,a+3,62),P(0,a,62)],'#cfe6f5','stroke="#8d97a5" stroke-width="2"'));}
-  // 형광등(라인마다)
-  for(let j=0;j<LINES;j+=2)out.push(poly([P(1,Y1+j*PY-.3,WH2+0),P(1,Y1+j*PY-.3,WH2)],'none'));
-  // 벽 표지
+  for(let a=1.2;a+2.6<XW-.5;a+=3.6)out.push(poly([P(a,0,28),P(a+2.6,0,28),P(a+2.6,0,62),P(a,0,62)],'#cfe6f5','stroke="#8d97a5" stroke-width="2"'));
+  for(let a=1.4;a+3<YD-.5;a+=4.5)out.push(poly([P(0,a,28),P(0,a+3,28),P(0,a+3,62),P(0,a,62)],'#cfe6f5','stroke="#8d97a5" stroke-width="2"'));
   const sp=P(1.0,0,80);
-  out.push(poly([P(.8,0,70),P(10.6,0,70),P(10.6,0,94),P(.8,0,94)],'#3e55a8','stroke="#dfe6ff" stroke-width="2"'));
-  out.push(`<text transform="matrix(1,.5,0,1,${sp[0].toFixed(1)},${sp[1].toFixed(1)+0})" ${FONT} font-size="14" font-weight="800" fill="#fff">봉제반 · ${LINES}라인 × ${PER_LINE}대</text>`);
-  let machines=0,body='';
-  for(let j=0;j<LINES;j++){
-    const by=Y1+j*PY;let s='';
-    const shirt=['#6aa8e0','#6aa8e0','#7bb6e8','#5f9fd8'][j%4];
-    // 작업자(테이블 뒤)
-    for(let i=0;i<PER_LINE;i++){const xm=X0+(i+.5)*PITCH,g=P(xm,by,0),k=(i+j)%3;
+  out.push(poly([P(.8,0,70),P(.8+wallW,0,70),P(.8+wallW,0,94),P(.8,0,94)],'#3e55a8','stroke="#dfe6ff" stroke-width="2"'));
+  out.push(`<text transform="matrix(1,.5,0,1,${sp[0].toFixed(1)},${sp[1].toFixed(1)})" ${FONT} font-size="14" font-weight="800" fill="#fff">${sign}</text>`);
+  return out;
+}
+const floorText=(x,y,t,size=9,fill='#2b3550')=>{const q=P(x,y);return `<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="${size}" font-weight="800" fill="${fill}">${t}</text>`;};
+const stand=(x,y,k,shirt)=>{const g=P(x,y,0);
+  return `<rect x="${(g[0]-3.2).toFixed(1)}" y="${(g[1]-7).toFixed(1)}" width="2.8" height="7" fill="#4b5668"/><rect x="${(g[0]+.4).toFixed(1)}" y="${(g[1]-7).toFixed(1)}" width="2.8" height="7" fill="#4b5668"/><rect x="${(g[0]-4).toFixed(1)}" y="${(g[1]-19).toFixed(1)}" width="8" height="13" rx="3" fill="${shirt}"/><circle cx="${g[0].toFixed(1)}" cy="${(g[1]-22.5).toFixed(1)}" r="3.6" fill="${SKIN[k%3]}"/><path d="M${(g[0]-3.8).toFixed(1)},${(g[1]-23).toFixed(1)} a3.8,3.8 0 0 1 7.6,0 q-3.8,-1.8 -7.6,0z" fill="${HAIR[k%3]}"/>`;};
+
+/* ---------- 봉제반 홀: 중앙 통로 + A존 12라인 / B존 12라인, 라인당 앞 13대 + 2대 간격 + 뒤 18대, 끝에 Endline QC 4테이블 ---------- */
+const LINES_PER_ZONE=12,FRONT=13,GAP=2,REAR=18,PER_LINE=FRONT+REAR;
+function hall(){
+  const X0=.9,PS=.59,PY=1.3,Y1=1.4,SLOTS_N=FRONT+GAP+REAR,XQ=X0+SLOTS_N*PS+.5,QL=1.35;
+  const XW=XQ+2*QL+.8,rows=LINES_PER_ZONE*2+1,YD=Y1+rows*PY+.8;
+  const rollC=['#e4572e','#3a86ff','#f4b400','#2ec4b6','#8a5cf6','#ef476f','#8bc34a','#f5f5f0'];
+  const out=shell(XW,YD,`봉제반 · 24라인 × 31대 (A존 12 / B존 12)`,12.5);
+  const aisleRow=LINES_PER_ZONE,ay=Y1+aisleRow*PY;
+  // 중앙 통로(라인 폭만큼)
+  out.push(poly([P(0,ay-.35),P(XW,ay-.35),P(XW,ay+PY-.35),P(0,ay+PY-.35)],'#8d96a6'));
+  for(const yy of [ay-.35,ay+PY-.35-.06])out.push(poly([P(0,yy),P(XW,yy),P(XW,yy+.06),P(0,yy+.06)],'#e8b923'));
+  out.push(floorText(XW/2-2,ay+.45,'중앙 통로',11,'#1f2937'));
+  out.push(floorText(.6,Y1-.75,'A존 (L01–L12)',9,'#1f2937'));
+  out.push(floorText(.6,Y1+(aisleRow+1)*PY-.75,'B존 (L13–L24)',9,'#1f2937'));
+  out.push(floorText(XQ,Y1-.7,'Endline QC',8,'#0f5132'));
+  out.push(floorText(XQ,Y1+(aisleRow+1)*PY-.7,'Endline QC',8,'#0f5132'));
+  const xOf=i=>X0+(i<FRONT?i:i+GAP)*PS;                 // i번째 미싱의 x
+  let machines=0,qcTables=0,body='';
+  for(let L=0;L<LINES_PER_ZONE*2;L++){
+    const row=L<LINES_PER_ZONE?L:L+1,by=Y1+row*PY;let s='';
+    const shirt=['#6aa8e0','#6aa8e0','#7bb6e8','#5f9fd8'][L%4];
+    for(let i=0;i<PER_LINE;i++){const g=P(xOf(i)+PS/2,by,0),k=(i+L)%3;
       s+=`<rect x="${(g[0]-3.8).toFixed(1)}" y="${(g[1]-18).toFixed(1)}" width="7.6" height="10" rx="3" fill="${shirt}"/><circle cx="${g[0].toFixed(1)}" cy="${(g[1]-21.5).toFixed(1)}" r="3.4" fill="${SKIN[k]}"/><path d="M${(g[0]-3.5).toFixed(1)},${(g[1]-22).toFixed(1)} a3.5,3.5 0 0 1 7,0 q-3.5,-1.6 -7,0z" fill="${HAIR[k]}"/>`;}
-    // 긴 작업대(한 줄로 이어진 1개 라인) + 다리
-    for(let k=0;k<=10;k++)s+=box(.9+k*1.82,by+.25,.1,.5,10.5,colr('#9aa3b2'));
-    s+=box(.8,by+.2,18.5,.6,1.6,colr('#eceef2'),10.5);
-    // 미싱 31대
-    for(let i=0;i<PER_LINE;i++){const x=X0+i*PITCH+(PITCH-.4)/2;machines++;
-      s+=`<g data-m="1" data-line="${j+1}">`+box(x,by+.3,.4,.34,3,colr('#d9dde5'),12.1)+box(x+.03,by+.36,.12,.22,10,colr('#aeb6c4'),15)+box(x+.03,by+.36,.34,.22,2.6,colr('#c3cad6'),22.5)+box(x+.3,by+.45,.07,.07,3.2,colr(rollC[(i+j)%8]),25)+`</g>`;}
-    // 라인 번호(왼쪽 끝 바닥)
-    const q=P(.05,by+.85);
-    s+=`<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="8" font-weight="800" fill="#2b3550">L${String(j+1).padStart(2,'0')}</text>`;
+    // 작업대 2구간(앞 13 / 뒤 18)
+    for(const [a,b] of [[0,FRONT],[FRONT+GAP,SLOTS_N]]){
+      const xa=X0+a*PS-.1,xb=X0+b*PS+.1,n=Math.max(2,Math.round((xb-xa)/1.8));
+      for(let k=0;k<=n;k++)s+=box(xa+k*(xb-xa-.1)/n,by+.25,.1,.5,10.5,colr('#9aa3b2'));
+      s+=box(xa,by+.2,xb-xa,.6,1.6,colr('#eceef2'),10.5);}
+    for(let i=0;i<PER_LINE;i++){const x=xOf(i)+(PS-.4)/2;machines++;
+      s+=`<g data-m="1" data-line="${L+1}">`+box(x,by+.3,.4,.34,3,colr('#d9dde5'),12.1)+box(x+.03,by+.36,.12,.22,10,colr('#aeb6c4'),15)+box(x+.03,by+.36,.34,.22,2.6,colr('#c3cad6'),22.5)+box(x+.3,by+.45,.07,.07,3.2,colr(rollC[(i+L)%8]),25)+`</g>`;}
+    s+=floorText(.05,by+.85,'L'+String(L+1).padStart(2,'0'),8);
+    // Endline QC: 라인 끝에 2개 연이어 + 맞은편 2개 = 4테이블
+    for(const [yo,rowId] of [[.02,'a'],[.72,'b']])for(let k=0;k<2;k++){const x=XQ+k*QL;qcTables++;
+      s+=`<g data-q="1" data-line="${L+1}">`+box(x+.05,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x+QL-.2,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x,by+yo,QL-.05,.5,1.6,colr('#eef1f4'),10.5)+box(x+.15,by+yo+.07,QL-.35,.36,.8,colr('#fff3a8'),12.1)+box(x+.4,by+yo+.12,.5,.26,1.6,colr(rollC[(L+k+(rowId==='a'?0:3))%8]),12.9)+`</g>`;}
     body+=s;
   }
-  document.getElementById('hallInfo').textContent=`${LINES}개 라인 × 라인당 ${PER_LINE}대 = 미싱 ${machines}대`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1100 -110 1780 1000">${out.join('')}${body}</svg>`;
+  document.getElementById('hallInfo').textContent=`${LINES_PER_ZONE*2}개 라인(A 12 + B 12) × 라인당 미싱 ${PER_LINE}대(앞 ${FRONT} · 간격 ${GAP}대 · 뒤 ${REAR}) = ${machines}대 · Endline QC 테이블 ${qcTables}개(라인당 4)`;
+  const vw=(XW+YD)*32+80;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-YD*32-60} -110 ${vw.toFixed(0)} ${((XW+YD)*16+190).toFixed(0)}">${out.join('')}${body}</svg>`;
 }
 document.getElementById('hall').innerHTML=hall();
 
-/* ---------- 나머지 5개 구역 (단면 방) ---------- */
+/* ---------- 아이롱반: 120대 = A존 8그룹(64) + B존 7그룹(56), 그룹 = 4대 한 줄 + 맞은편 4대 한 줄 ---------- */
+function ironHall(){
+  const XW=12.4,YD=31.6,ST=1.1,GW=4*ST,GH=2.2;
+  const out=shell(XW,YD,'아이롱 · 120대 (A 8그룹 / B 7그룹)',10.5);
+  const origins=[];
+  const COLX=[.9,6.7],AY=1.7,BY=17.1,RS=3.4;
+  const groups=[['A',8,AY],['B',7,BY]];
+  let body='',irons=0,gid=0;const shirt='#6aa8e0';
+  out.push(floorText(.5,AY-1.1,'A존 · 8그룹 (64대)',10,'#1f2937'));
+  out.push(floorText(.5,BY-1.1,'B존 · 7그룹 (56대)',10,'#1f2937'));
+  // A/B 사이 통로
+  out.push(poly([P(0,AY+4*RS-.4),P(XW,AY+4*RS-.4),P(XW,AY+4*RS-.34),P(0,AY+4*RS-.34)],'#e8b923'));
+  const list=[];
+  for(const [zn,cnt,y0] of groups)for(let n=0;n<cnt;n++)list.push({zn,gx:COLX[n%2],gy:y0+Math.floor(n/2)*RS});
+  list.sort((a,b)=>a.gy-b.gy||a.gx-b.gx);
+  for(const G of list){
+    gid++;let s='';
+    const rowY=[G.gy,G.gy+GH-.6];
+    const board=(x,y,k)=>{irons++;return `<g data-i="1" data-zone="${G.zn}">`+box(x+.06,y+.02,ST-.12,.58,10,colr('#f2f2ee'))+box(x+.06,y+.02,ST-.12,.58,1,colr('#9aa3b2'),10)+box(x+.3,y+.12,.42,.3,3.4,colr('#c8ced8'),11)+box(x+.34,y+.18,.1,.1,2,colr('#ef476f'),14.4)+`</g>`;};
+    for(let k=0;k<4;k++)s+=board(G.gx+k*ST,rowY[0],k);
+    for(let k=0;k<4;k++)s+=stand(G.gx+k*ST+ST/2,G.gy+.95,k+gid,shirt);
+    for(let k=0;k<4;k++)s+=stand(G.gx+k*ST+ST/2,G.gy+GH-.75,k+gid+1,'#7bb6e8');
+    for(let k=0;k<4;k++)s+=board(G.gx+k*ST,rowY[1],k);
+    const q=P(G.gx-.05,G.gy+GH+.05);
+    s+=`<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="7" font-weight="800" fill="#2b3550">${G.zn}-${String(Math.round((G.gy-(G.zn==='A'?AY:BY))/RS)*2+(G.gx>5?2:1)).padStart(2,'0')}</text>`;
+    body+=s;
+  }
+  document.getElementById('ironInfo').textContent=`A존 8그룹 + B존 7그룹 = ${gid}그룹 × 8대 = 아이롱 ${irons}대`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-YD*32-60} -110 ${((XW+YD)*32+80).toFixed(0)} ${((XW+YD)*16+190).toFixed(0)}">${out.join('')}${body}</svg>`;
+}
+document.getElementById('iron').innerHTML=ironHall();
+
+/* ---------- 나머지 구역 (단면 방) ---------- */
 const COLS=3,CW=330,RH=270;
 let g='';
 ZONES.forEach((z,i)=>{const cx=170+(i%COLS)*CW,cy=100+Math.floor(i/COLS)*RH;
   g+=`<g transform="translate(${cx},${cy}) scale(.82)">${room(z)}</g>`;});
-document.getElementById('rooms').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 560">${g}</svg>`;
-document.getElementById('legend').innerHTML=[ZONES[0],ZONES[1],{n:'봉제반',c:'#ee8f6e'},...ZONES.slice(2)].map(z=>`<span class="chip"><i style="background:${z.c}"></i>${z.n}</span>`).join('');
+document.getElementById('rooms').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 ${Math.ceil(ZONES.length/COLS)*RH+20}">${g}</svg>`;
+const LEG=[{n:'원단창고',c:'#d9b56a'},{n:'재단',c:'#6aa8e0'},{n:'봉제반',c:'#ee8f6e'},{n:'Endline QC',c:'#6fcf97'},{n:'아이롱',c:'#b997e0'},{n:'Final QC',c:'#6fcf97'},{n:'패킹',c:'#f0c15a'}];
+document.getElementById('legend').innerHTML=LEG.map(z=>`<span class="chip"><i style="background:${z.c}"></i>${z.n}</span>`).join('');
 })();
 </script>
 </body>
