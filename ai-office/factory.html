@@ -23,12 +23,43 @@ h2 small{font-weight:400;color:#2b3550;margin-left:8px}
 footer{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#101727;border-top:1px solid #243049}
 .chip{font-size:12px;padding:3px 10px;border-radius:99px;background:#18223a;border:1px solid #2a3a5c;color:#cfd8ea;display:flex;gap:6px;align-items:center}
 .chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#dash{margin:0 16px 8px;color:#1b2334}
+.dnote{font-size:12px;color:#26324a;margin:2px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.dc{background:#f4f6fa;border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px #0003}
+.dc h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dc .hc{font-size:22px;font-weight:700}.dc .hc small{font-size:12px;font-weight:400;color:#4a566e;margin-left:4px}
+.dc .m{font-size:12px;color:#3b4760;margin:2px 0}
+.bar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#d9dee8;margin:6px 0}
+.bar i{display:block;height:100%}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff}
+.pill.PASS{background:#2f9e5b}.pill.FAIL{background:#d63b41}.pill.NA{background:#b88a1c}
+.warn{color:#9a5b00;font-size:11px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;background:#f4f6fa;border-radius:8px;overflow:hidden}
+.tbl th,.tbl td{padding:4px 8px;text-align:right;border-bottom:1px solid #dfe3ec;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{background:#e5e9f1;color:#2b3550}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-top:10px}
+.dgrid>div{overflow-x:auto}
+.dgrid h4{margin:0 0 4px;font-size:13px}
+.lchips{display:flex;flex-wrap:wrap;gap:4px}
+.lc{font-size:11px;padding:2px 7px;border-radius:6px;background:#d9dee8;color:#1b2334;cursor:pointer}
+.lc.PASS{background:#bfe8cc}.lc.FAIL{background:#f6b9bb}.lc.NA{background:#f6e3a8}
+details{background:#f4f6fa;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:12px}
+details summary{cursor:pointer;font-weight:700}
+.dh{margin:6px 8px 0}.dh h3{margin:6px 8px 0;font-size:14px;color:#101727}.dh h3 small{font-weight:400;color:#2b3550;margin-left:6px}
+#depts .scroll svg{min-width:760px;max-width:1100px}
+.wk,.lq{cursor:pointer}.wk:hover,.lq:hover{filter:brightness(1.18)}
+#wcard{position:fixed;right:14px;bottom:62px;width:290px;background:#0f1626f2;border:1px solid #33456a;border-radius:12px;padding:12px 14px;z-index:20;box-shadow:0 8px 28px #0008;font-size:13px}
+#wcard h4{margin:0 24px 6px 0;font-size:14px}#wcard .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#9fb0cd;font-size:18px;cursor:pointer}
+#wcard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0}#wcard dt{color:#9fb0cd}#wcard dd{margin:0;text-align:right}
 </style>
 </head>
 <body>
-<header><h1>🧵 AI 봉제공장</h1><span class="note">이미지 시안 — 구역별 단면 방. 움직임·상태 표시는 아직 없음</span></header>
-<main><h2>봉제반 + Endline QC <small id="hallInfo"></small></h2><div class="scroll"><div id="hall"></div></div><h2>아이롱반 + Final QC <small id="ironInfo"></small></h2><div class="scroll"><div id="iron"></div></div><h2>그 밖의 구역 <small>원단창고 · 재단 · 패킹</small></h2><div class="scroll" id="rooms"></div></main>
+<header><h1>🧵 AI 봉제공장</h1><span class="note" id="hnote">구역별 단면 방. 움직임 없음</span></header>
+<main><section id="dash"></section><h2>봉제반 + Endline QC <small id="hallInfo"></small></h2><div class="scroll"><div id="hall"></div></div><h2>아이롱반 + Final QC <small id="ironInfo"></small></h2><div class="scroll"><div id="iron"></div></div><h2>후공정 부서 <small id="deptInfo"></small></h2><div id="depts"></div><h2>그 밖의 구역 <small>원단창고 · 재단 · 패킹</small></h2><div class="scroll" id="rooms"></div></main><div id="wcard" hidden></div>
 <footer id="legend"></footer>
+<script src="factory_data.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -193,6 +224,24 @@ const floorText=(x,y,t,size=9,fill='#2b3550')=>{const q=P(x,y);return `<text tra
 const stand=(x,y,k,shirt)=>{const g=P(x,y,0);
   return `<rect x="${(g[0]-3.2).toFixed(1)}" y="${(g[1]-7).toFixed(1)}" width="2.8" height="7" fill="#4b5668"/><rect x="${(g[0]+.4).toFixed(1)}" y="${(g[1]-7).toFixed(1)}" width="2.8" height="7" fill="#4b5668"/><rect x="${(g[0]-4).toFixed(1)}" y="${(g[1]-19).toFixed(1)}" width="8" height="13" rx="3" fill="${shirt}"/><circle cx="${g[0].toFixed(1)}" cy="${(g[1]-22.5).toFixed(1)}" r="3.6" fill="${SKIN[k%3]}"/><path d="M${(g[0]-3.8).toFixed(1)},${(g[1]-23).toFixed(1)} a3.8,3.8 0 0 1 7.6,0 q-3.8,-1.8 -7.6,0z" fill="${HAIR[k%3]}"/>`;};
 
+/* ---------- QC 대시보드 데이터 ---------- */
+const DATA=window.FACTORY_DATA||null,PTH=DATA?DATA.threshold:.003;
+const RC={PASS:'#43b36a',FAIL:'#e5484d',NA:'#f2b84b',UN:'#aeb6c4'};
+const pct=x=>x==null?'-':(x*100).toFixed(2)+'%';
+const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WK=[];                                              // 클릭 시 카드에 보여줄 작업자 목록
+function workerFig(x,y,k,dept,w){                         // w=null 이면 기간 내 W-audit 없음(미수검)
+  const key=w?(w.res||'NA'):'UN';WK.push({dept,w});
+  const tip=w?`${dept} #${w.id} · ${w.res||'검사수량 없음'}${w.rate!=null?' · 불량률 '+pct(w.rate):''}`:`${dept} · 기간 내 W-audit 없음`;
+  return `<g class="wk" data-w="${WK.length-1}">${stand(x,y,k,RC[key])}<title>${esc(tip)}</title></g>`;}
+function deptPersons(dept){                               // 정원만큼(오딧 ID가 더 많으면 그 수만큼) 사람 목록
+  const dd=DATA&&DATA.depts[dept];if(!dd)return null;
+  const arr=dd.workers.slice();while(arr.length<dd.hc)arr.push(null);return arr;}
+const lineRes=(dept,n)=>{const L=DATA&&DATA.lines[dept];return L?L.find(l=>l.line===String(n)):null;};
+// End Line / Final 리포트는 불량이 발견된 건만 적혀 있어(1건 = 검사 1·불량 1) 불량률로 PASS/FAIL을 가를 수 없음 → 발견 건수를 열지도로 표시
+const lineMax=d=>Math.max(1,...((DATA&&DATA.lines[d])||[]).map(l=>l.def||0));
+const heat=(v,mx)=>{const t=Math.min(1,v/mx),a=[255,233,168],b=[239,83,80];return 'rgb('+a.map((c,i)=>Math.round(c+(b[i]-c)*t)).join(',')+')';};
+
 /* ---------- 봉제반 홀: 중앙 통로 + A존 12라인 / B존 12라인, 라인당 앞 13대 + 2대 간격 + 뒤 18대, 끝에 Endline QC 4테이블 ---------- */
 const LINES_PER_ZONE=12,FRONT=13,GAP=2,REAR=18,PER_LINE=FRONT+REAR;
 function hall(){
@@ -223,10 +272,11 @@ function hall(){
       s+=box(xa,by+.2,xb-xa,.6,1.6,colr('#eceef2'),10.5);}
     for(let i=0;i<PER_LINE;i++){const x=xOf(i)+(PS-.4)/2;machines++;
       s+=`<g data-m="1" data-line="${L+1}">`+box(x,by+.3,.4,.34,3,colr('#d9dde5'),12.1)+box(x+.03,by+.36,.12,.22,10,colr('#aeb6c4'),15)+box(x+.03,by+.36,.34,.22,2.6,colr('#c3cad6'),22.5)+box(x+.3,by+.45,.07,.07,3.2,colr(rollC[(i+L)%8]),25)+`</g>`;}
-    s+=floorText(.05,by+.85,'L'+String(L+1).padStart(2,'0'),8);
+    const LR=lineRes('End Line',L+1),lfill=!DATA?'#fff3a8':LR?heat(LR.def,lineMax('End Line')):'#cfd5de';
+    s+=floorText(.05,by+.85,'L'+String(L+1).padStart(2,'0'),8,LR&&LR.def>=lineMax('End Line')*.6?'#b3262c':'#2b3550');
     // Endline QC: 라인 끝에 2개 연이어 + 맞은편 2개 = 4테이블
     for(const [yo,rowId] of [[.02,'a'],[.72,'b']])for(let k=0;k<2;k++){const x=XQ+k*QL;qcTables++;
-      s+=`<g data-q="1" data-line="${L+1}">`+box(x+.05,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x+QL-.2,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x,by+yo,QL-.05,.5,1.6,colr('#eef1f4'),10.5)+box(x+.15,by+yo+.07,QL-.35,.36,.8,colr('#fff3a8'),12.1)+box(x+.4,by+yo+.12,.5,.26,1.6,colr(rollC[(L+k+(rowId==='a'?0:3))%8]),12.9)+`</g>`;}
+      s+=`<g data-q="1" class="lq" data-line="${L+1}">`+box(x+.05,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x+QL-.2,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x,by+yo,QL-.05,.5,1.6,colr('#eef1f4'),10.5)+box(x+.15,by+yo+.07,QL-.35,.36,.8,colr(lfill),12.1)+box(x+.4,by+yo+.12,.5,.26,1.6,colr(rollC[(L+k+(rowId==='a'?0:3))%8]),12.9)+`</g>`;}
     body+=s;
   }
   document.getElementById('hallInfo').textContent=`${LINES_PER_ZONE*2}개 라인(A 12 + B 12) × 라인당 미싱 ${PER_LINE}대(앞 ${FRONT} · 간격 ${GAP}대 · 뒤 ${REAR}) = ${machines}대 · Endline QC 테이블 ${qcTables}개(라인당 4)`;
@@ -245,7 +295,7 @@ function ironHall(){
   const AX=1.0,AY=2.2,BY=AY+4*UP+1.4;
   const XW=AX+ZW+.8,YD=BY+4*UP+.2;
   const out=shell(XW,YD,'아이롱 · 120대 + Final QC (A 8그룹 / B 7그룹)',13);
-  const items=[];let irons=0,fq=0,sets=0;
+  const items=[];let irons=0,fq=0,sets=0;const ironSpots=[];
   const addI=(d,sv)=>items.push({d,s:sv});
   const bx=(x,y,w,d,h,hex,z0=0)=>box(x,y,w,d,h,colr(hex),z0);
   const stand_=(x,y,k,sh2)=>addI(x+y+.15,stand(x,y,k,sh2));
@@ -261,7 +311,7 @@ function ironHall(){
         const y=gy+(row?IDp+GAPI:0);
         for(let k=0;k<4;k++){const x=gx+k*IL;irons++;
           addI(x+IL-.06+y+IDp,`<g data-i="1" data-zone="${zn}" data-group="${lab}">`+bx(x+.06,y,IL-.12,IDp,10,'#f2f2ee')+bx(x+.06,y,IL-.12,IDp,1,'#9aa3b2',10)+bx(x+.3,y+.1,.45,.32,3.4,'#c8ced8',11)+bx(x+.34,y+.14,.1,.1,2,'#ef476f',14.4)+`</g>`);
-          stand_(x+IL/2,row?y+IDp+.45:y-.45,k+n+row,row?'#7bb6e8':'#6aa8e0');}
+          if(DATA)ironSpots.push([x+IL/2,row?y+IDp+.45:y-.45,k+n+row]);else stand_(x+IL/2,row?y+IDp+.45:y-.45,k+n+row,row?'#7bb6e8':'#6aa8e0');}
       }
       const q=P(gx-.1,gy+GH+.95);
       addI(gx+gy+GH+9,`<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="7" font-weight="800" fill="#2b3550">${lab}</text>`);
@@ -283,11 +333,84 @@ function ironHall(){
       }
     }
   }
+  if(DATA){const pp=deptPersons('Iron');ironSpots.forEach((sp,i)=>{if(i<pp.length)addI(sp[0]+sp[1]+.15,workerFig(sp[0],sp[1],sp[2],'Iron',pp[i]));});}
   items.sort((a,b)=>a.d-b.d);
   document.getElementById('ironInfo').textContent=`아이롱 ${irons}대 (A 8그룹 64 + B 7그룹 56, 그룹당 8대) · Final QC ${sets}그룹 × 10 = ${fq}테이블 (테이블마다 작업자 1명)`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-YD*32-60} -110 ${((XW+YD)*32+80).toFixed(0)} ${((XW+YD)*16+190).toFixed(0)}">${out.join('')}${items.map(o=>o.s).join('')}</svg>`;
 }
 document.getElementById('iron').innerHTML=ironHall();
+
+
+/* ---------- 후공정 부서(Washing QC · Folding · Vacuum · Spec QC): 정원만큼 작업자, W-audit 결과로 색칠 ---------- */
+const DEPT_CFG=[['Washing QC','워싱 QC',{T:12,seats:5,cols:2}],['Folding','폴딩',{T:8,seats:9,cols:2}],['Vacuum','Vacuum',{T:6,seats:3,cols:2}],['Spec QC','Spec QC',{T:9,seats:5,cols:3}]];
+function deptHall(dept,label,cfg){
+  const dd=DATA&&DATA.depts[dept],hc=dd?dd.hc:0,persons=deptPersons(dept)||[];
+  const {T,seats,cols}=cfg,TL=Math.ceil(seats/2)*1.0+.3,TD=.6,PITCH=2.5,CG=1.5;
+  const rowsN=Math.ceil(T/cols),XW=1.0+cols*(TL+CG),YD=2.4+rowsN*PITCH+.4;
+  const out=shell(XW,YD,`${label} · 정원 ${hc}명`,Math.max(4,Math.min(XW-1.5,9)));
+  const items=[],spots=[];const addI=(d,sv)=>items.push({d,s:sv});
+  for(let t=0;t<T;t++){
+    const tx=1.0+(t%cols)*(TL+CG),ty=2.4+Math.floor(t/cols)*PITCH;
+    let sv='';for(const lx of [tx+.1,tx+TL-.2])sv+=box(lx,ty+.1,.1,.4,10.5,colr('#9aa3b2'));
+    sv+=box(tx,ty,TL,TD,1.6,colr('#eceef2'),10.5);
+    addI(tx+TL+ty+TD,sv);
+    out.push(floorText(tx,ty+TD+1.05,'T'+(t+1),6,'#4a566e'));
+    for(let k=0;k<seats;k++)spots.push([tx+.55+(k>>1)*1.0,(k%2)?ty+TD+.45:ty-.45,t*3+k]);
+  }
+  spots.forEach((sp,i)=>{if(i<persons.length)addI(sp[0]+sp[1]+.15,workerFig(sp[0],sp[1],sp[2],dept,persons[i]));});
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(-YD*32-40).toFixed(0)} -100 ${((XW+YD)*32+80).toFixed(0)} ${((XW+YD)*16+170).toFixed(0)}">${out.join('')}${items.sort((a,b)=>a.d-b.d).map(o=>o.s).join('')}</svg>`;
+}
+if(DATA){
+  document.getElementById('depts').innerHTML=DEPT_CFG.map(([d,l,c])=>{const dd=DATA.depts[d];
+    return `<div class="dh"><h3>${l} <small>정원 ${dd.hc}명 · 오딧된 ID ${dd.audited}명${dd.audited>dd.hc?` (정원 초과 ${dd.audited-dd.hc})`:''}</small></h3><div class="scroll">${deptHall(d,l,c)}</div></div>`;}).join('');
+  document.getElementById('deptInfo').textContent='색 = W-audit 결과 (초록 PASS · 빨강 FAIL · 노랑 검사수량 없음 · 회색 기간 내 미수검). 자리 배치는 임의(대시보드에 좌석 정보 없음)';
+}else document.getElementById('deptInfo').textContent='factory_data.js 없음 — build_factory_data.py 로 생성하세요';
+
+/* ---------- 대시보드 요약 패널 ---------- */
+function renderPanel(){
+  const el=document.getElementById('dash');
+  if(!DATA){el.innerHTML='<div class="dnote">QC 대시보드 데이터(factory_data.js)가 없습니다. <b>python3 build_factory_data.py 대시보드.html</b> 로 만들 수 있어요.</div>';return;}
+  const ORDER=['Washing QC','Vacuum','Iron','Folding','Spec QC'],gen=DATA.generated_at?new Date(DATA.generated_at).toLocaleString('ko-KR'):'';
+  let h=`<div class="dnote"><b>QC 대시보드 반영</b> · 3_각 부서 작업자 개별 모니터링 · 기간 ${DATA.from} ~ ${DATA.to} · 데이터 갱신 ${esc(gen)} · 불량률 ${(PTH*100).toFixed(2)}% 미만이면 PASS. 데이터는 W-audit 결과 리포트를 OCR로 집계한 값이라 일부 오류가 있을 수 있습니다.</div>`;
+  h+='<div class="cards">'+ORDER.map(d=>{const x=DATA.depts[d],un=Math.max(0,x.hc-x.audited),tot=Math.max(x.hc,x.audited);
+    const cov=x.hc?x.audited/x.hc:null,drate=x.rate;
+    return `<div class="dc"><h3>${d}<span class="pill ${drate==null?'NA':drate<PTH?'PASS':'FAIL'}">${drate==null?'-':drate<PTH?'PASS':'FAIL'}</span></h3>
+<div class="hc">${x.hc}<small>명 정원</small></div>
+<div class="m">오딧 받은 작업자 <b>${x.audited}</b>명${cov!=null?` (정원 대비 ${(cov*100).toFixed(0)}%)`:''}</div>
+<div class="bar"><i style="width:${x.pass/tot*100}%;background:${RC.PASS}"></i><i style="width:${x.fail/tot*100}%;background:${RC.FAIL}"></i><i style="width:${Math.max(0,x.audited-x.pass-x.fail)/tot*100}%;background:${RC.NA}"></i><i style="width:${un/tot*100}%;background:${RC.UN}"></i></div>
+<div class="m">PASS <b>${x.pass}</b> · FAIL <b>${x.fail}</b> · 미수검 <b>${un}</b></div>
+<div class="m">검사 ${x.insp.toLocaleString()} · 불량 ${x.def.toLocaleString()} · 불량률 <b>${pct(drate)}</b></div>
+${x.audited>x.hc?`<div class="warn">오딧된 ID가 정원보다 ${x.audited-x.hc}명 많음 (OCR ID 표기 차이·인력 교체 가능)</div>`:''}</div>`;}).join('')+'</div>';
+  // 일별 W-audit 현황
+  const days=[...new Set(ORDER.flatMap(d=>Object.keys(DATA.depts[d].daily)))].sort().slice(-8);
+  h+='<div class="dgrid"><div><h4>일별 W-audit 현황 (오딧 받은 작업자 수 · 정원 대비)</h4><table class="tbl"><tr><th>부서</th><th>정원</th>'+days.map(d=>`<th>${d.slice(5)}</th>`).join('')+'</tr>'+
+    ORDER.map(d=>{const x=DATA.depts[d];return `<tr><td>${d}</td><td>${x.hc}</td>`+days.map(dy=>{const c=x.daily[dy];return `<td>${c?`${c.audited} <small>(${x.hc?Math.round(c.audited/x.hc*100):'-'}%)</small>`:'-'}</td>`;}).join('')+'</tr>';}).join('')+'</table></div>';
+  // QC 라인별
+  const chips=(dept,title)=>{const L=DATA.lines[dept]||[],mx=lineMax(dept);return `<div><h4>${title} · 라인별 불량 발견 건수 (${L.length}개 라인에 리포트 있음)</h4><div class="lchips">`+L.map(l=>`<span class="lc" style="background:${heat(l.def,mx)}" data-line="${esc(l.line)}" data-ldept="${dept}" title="오딧 리포트 ${l.audits}장 · 불량 발견 ${l.def}건">L${esc(l.line)} · ${l.def}건</span>`).join('')+`</div><div class="dnote" style="margin-top:4px">End Line·Final 리포트는 불량이 발견된 건만 적혀 있어 불량률 대신 건수로 표시합니다. 색이 진할수록 많음.</div></div>`;};
+  h+=chips('End Line','End Line QC')+chips('Final','Final QC')+'</div>';
+  // Worst 10
+  h+=ORDER.map(d=>{const x=DATA.depts[d],w=x.workers.filter(a=>a.rate!=null).sort((a,b)=>b.rate-a.rate||b.def-a.def).slice(0,10);
+    return `<details><summary>${d} · 불량률 Worst 10 작업자 (정원 ${x.hc}명)</summary><table class="tbl"><tr><th>#</th><th>작업자 ID#</th><th>검사</th><th>불량</th><th>불량률</th><th>판정</th><th>오딧</th><th>주요 사유</th></tr>`+
+    w.map((a,i)=>`<tr><td>${i+1}</td><td>${esc(a.id)}</td><td>${a.insp}</td><td>${a.def}</td><td>${pct(a.rate)}</td><td><span class="pill ${a.res}">${a.res}</span></td><td>${a.audits}</td><td style="text-align:left;white-space:normal">${esc(a.reasons.slice(0,2).join(' / '))}</td></tr>`).join('')+'</table></details>';}).join('');
+  el.innerHTML=h;
+}
+renderPanel();
+document.getElementById('hnote').textContent=DATA?`QC 대시보드 ${DATA.to} 자료 반영 · 클릭하면 작업자/라인 상세`:'QC 대시보드 데이터 없음';
+
+/* ---------- 상세 카드 ---------- */
+const card=document.getElementById('wcard');
+function showCard(title,rows,res,reasons){
+  card.innerHTML=`<button class="x" aria-label="닫기">×</button><h4>${esc(title)} ${res?`<span class="pill ${res}">${res==='NA'?'검사수량 없음':res}</span>`:''}</h4><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${reasons&&reasons.length?`<div style="color:#9fb0cd;font-size:12px">주요 불량 사유</div><div style="font-size:12px">${reasons.map(esc).join('<br>')}</div>`:''}`;
+  card.hidden=false;card.querySelector('.x').onclick=()=>card.hidden=true;}
+document.addEventListener('click',e=>{
+  const wk=e.target.closest('.wk'),lq=e.target.closest('.lq,.lc');
+  if(wk){const {dept,w}=WK[+wk.dataset.w],dd=DATA.depts[dept];
+    if(!w)return showCard(`${dept} · 미수검 작업자`,[['정원',dd.hc+'명'],['W-audit','기간 내 없음']],null);
+    return showCard(`${dept} · 작업자 ID# ${w.id}`,[['소속 정원',dd.hc+'명'],['오딧 횟수',w.audits+'회'],['오딧 일수',w.days.length+'일 (최근 '+w.days[w.days.length-1]+')'],['검사 수량',w.insp],['불량 수량',w.def],['불량률',pct(w.rate)],['테이블',w.table||'-']],w.res||'NA',w.reasons);}
+  if(lq){const dept=lq.dataset.ldept||'End Line',n=lq.dataset.line,l=lineRes(dept,n);
+    if(!l)return showCard(`${dept==='Final'?'Final QC':'Endline QC'} · 라인 ${n}`,[['W-audit 리포트','기간 내 없음']],null);
+    return showCard(`${dept==='Final'?'Final QC':'Endline QC'} · 라인 ${l.line}`,[['오딧 리포트',l.audits+'장'],['불량 발견',l.def+'건']],null,l.reasons);}
+});
 
 /* ---------- 나머지 구역 (단면 방) ---------- */
 const COLS=3,CW=330,RH=270;
@@ -297,6 +420,7 @@ ZONES.forEach((z,i)=>{const cx=170+(i%COLS)*CW,cy=100+Math.floor(i/COLS)*RH;
 document.getElementById('rooms').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 ${Math.ceil(ZONES.length/COLS)*RH+20}">${g}</svg>`;
 const LEG=[{n:'원단창고',c:'#d9b56a'},{n:'재단',c:'#6aa8e0'},{n:'봉제반',c:'#ee8f6e'},{n:'Endline QC',c:'#6fcf97'},{n:'아이롱',c:'#b997e0'},{n:'Final QC',c:'#6fcf97'},{n:'패킹',c:'#f0c15a'}];
 document.getElementById('legend').innerHTML=LEG.map(z=>`<span class="chip"><i style="background:${z.c}"></i>${z.n}</span>`).join('');
+if(DATA)document.getElementById('legend').innerHTML+=[['PASS','#43b36a'],['FAIL','#e5484d'],['검사수량 없음','#f2b84b'],['미수검','#aeb6c4']].map(([n,c])=>`<span class="chip"><i style="background:${c}"></i>${n}</span>`).join('');
 })();
 </script>
 </body>
