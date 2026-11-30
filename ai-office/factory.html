@@ -239,7 +239,7 @@ document.getElementById('hall').innerHTML=hall();
    아이롱 그룹 = 가로 테이블 4대 한 줄 + 등을 맞댄 4대 한 줄(작업자는 바깥쪽에 섬).
    Final QC 그룹(10테이블) = 세로 테이블 4개씩 이어진 줄 2개를 맞댄 8개 + 양 끝에 90° 돌린 1개씩. 테이블마다 작업자 1명. 2개 아이롱 그룹당 1그룹, 그룹 오른쪽 ---------- */
 function ironHall(){
-  const IL=1.1,IDp=.58,GAPI=.1,GW=4*IL,GH=2*IDp+GAPI,GP=3.8;
+  const IL=1.1,IDp=.58,GAPI=.1,GW=4*IL,GH=2*IDp+GAPI,GP=4.5;
   const QL=1.0,QDp=.6,QX=GW+1.0,QWID=1.4,ZW=QX+QWID+.4;
   const AX=1.0,AY=2.2,BY=AY+8*GP+2.4;
   const XW=AX+ZW+.8,YD=BY+7*GP+.6;
@@ -279,7 +279,8 @@ function ironHall(){
         addI(capX+capW+oy+QDp,qtab(capX,oy,capW,QDp,4,zn));
         addI(capX+capW+y0+4*QL+QDp,qtab(capX,y0+4*QL,capW,QDp,9,zn));
         for(let t=0;t<4;t++){stand_(colx[0]-.4,y0+t*QL+QL/2,t+sets,'#6aa8e0');stand_(colx[1]+QDp+.4,y0+t*QL+QL/2,t+sets+2,'#7bb6e8');}
-        stand_(capX+capW/2,oy-.4,sets,'#6aa8e0');stand_(capX+capW/2,y0+4*QL+QDp+.4,sets+1,'#7bb6e8');
+        stand_(capX+capW/2,oy-.5,sets,'#6aa8e0');
+        addI(capX+capW+y0+4*QL+QDp+1,stand(capX+capW/2,y0+4*QL+QDp+.55,sets+1,'#7bb6e8'));
         const lq=P(ox-.2,oy-1.05);
         addI(ox+oy,`<text transform="matrix(1,.5,0,1,${lq[0].toFixed(1)},${lq[1].toFixed(1)})" ${FONT} font-size="8" font-weight="800" fill="#0f5132">Final QC ${zn}-${Math.ceil((n+1)/2)}</text>`);
       }
