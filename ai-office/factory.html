@@ -275,8 +275,15 @@ function hall(){
     const LR=lineRes('End Line',L+1),lfill=!DATA?'#fff3a8':LR?heat(LR.def,lineMax('End Line')):'#cfd5de';
     s+=floorText(.05,by+.85,'L'+String(L+1).padStart(2,'0'),8,LR&&LR.def>=lineMax('End Line')*.6?'#b3262c':'#2b3550');
     // Endline QC: 라인 끝에 2개 연이어 + 맞은편 2개 = 4테이블
-    for(const [yo,rowId] of [[.02,'a'],[.72,'b']])for(let k=0;k<2;k++){const x=XQ+k*QL;qcTables++;
-      s+=`<g data-q="1" class="lq" data-line="${L+1}">`+box(x+.05,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x+QL-.2,by+yo+.05,.08,.08,10.5,colr('#9aa3b2'))+box(x,by+yo,QL-.05,.5,1.6,colr('#eef1f4'),10.5)+box(x+.15,by+yo+.07,QL-.35,.36,.8,colr(lfill),12.1)+box(x+.4,by+yo+.12,.5,.26,1.6,colr(rollC[(L+k+(rowId==='a'?0:3))%8]),12.9)+`</g>`;}
+    const qrow=(yo,rowId)=>{for(let k=0;k<2;k++){const x=XQ+k*QL;qcTables++;
+      s+=`<g data-q="1" class="lq" data-line="${L+1}">`+box(x+.05,by+yo+.05,.08,.08,10.5,colr('#c3c9d3'))+box(x+QL-.2,by+yo+.05,.08,.08,10.5,colr('#c3c9d3'))+box(x+.05,by+yo+.38,.08,.08,10.5,colr('#c3c9d3'))+box(x+QL-.2,by+yo+.38,.08,.08,10.5,colr('#c3c9d3'))
+        +box(x+.06,by+yo+.08,QL-.17,.34,.6,colr('#b7bfcc'),3.5)+box(x+.2,by+yo+.12,.4,.26,3,colr('#58a96b'),4.1)
+        +box(x,by+yo,QL-.05,.5,1.6,colr('#f4f6f9'),10.5)+box(x+.03,by+yo+.03,QL-.11,.44,.5,colr('#e1f1ff'),12.1)
+        +box(x+.18,by+yo+.1,QL-.42,.3,1.2,colr(lfill),12.6)+`</g>`;}};
+    qrow(.02,'a');
+    s+=box(XQ,by+.56,2*QL-.05,.05,18,colr('#e9edf0'),11.6);            // 테이블 사이에 선 규격서 보드
+    for(let q=0;q<4;q++)s+=box(XQ+.1+q*.47,by+.61,.36,.02,7,colr(['#ffffff','#bfe3ff','#ffe9a8','#d4f5d4'][q]),17.5);
+    qrow(.72,'b');
     body+=s;
   }
   document.getElementById('hallInfo').textContent=`${LINES_PER_ZONE*2}개 라인(A 12 + B 12) × 라인당 미싱 ${PER_LINE}대(앞 ${FRONT} · 간격 ${GAP}대 · 뒤 ${REAR}) = ${machines}대 · Endline QC 테이블 ${qcTables}개(라인당 4)`;
@@ -303,7 +310,7 @@ function ironHall(){
   out.push(floorText(AX,AY-1.6,'A존 · 8그룹 (64대)',10,'#1f2937'));
   out.push(floorText(AX,BY-1.6,'B존 · 7그룹 (56대)',10,'#1f2937'));
   out.push(poly([P(0,BY-1.7),P(XW,BY-1.7),P(XW,BY-1.63),P(0,BY-1.63)],'#e8b923'));
-  const qtab=(wx,wy,w,d,r,zn)=>{fq++;return `<g data-fq="1" data-zone="${zn}" data-set="${zn}-${sets}">`+[[.06,.06],[w-.16,.06],[.06,d-.16],[w-.16,d-.16]].map(([a,b])=>bx(wx+a,wy+b,.1,.1,10.5,'#9aa3b2')).join('')+bx(wx,wy,w,d,1.6,'#eef1f4',10.5)+bx(wx+.08,wy+.08,w-.16,d-.16,.8,'#fff3a8',12.1)+bx(wx+w/2-.2,wy+d/2-.16,.4,.32,1.6,rollC2[(r+sets)%8],12.9)+`</g>`;};
+  const qtab=(wx,wy,w,d,r,zn)=>{fq++;return `<g data-fq="1" data-zone="${zn}" data-set="${zn}-${sets}">`+[[.06,.06],[w-.16,.06],[.06,d-.16],[w-.16,d-.16]].map(([x_,y_])=>bx(wx+x_,wy+y_,.1,.1,10.5,'#c3c9d3')).join('')+bx(wx+.06,wy+.08,w-.12,d-.16,.6,'#b7bfcc',3.5)+bx(wx+.12,wy+.14,Math.min(.4,w-.24),Math.min(.3,d-.28),3,'#58a96b',4.1)+bx(wx,wy,w,d,1.6,'#f4f6f9',10.5)+bx(wx+.03,wy+.03,w-.06,d-.06,.5,'#e1f1ff',12.1)+bx(wx+w/2-.18,wy+d/2-.14,.36,.28,1.2,rollC2[(r+sets)%8],12.6)+`</g>`;};
   for(const [zn,gx,cnt,zy] of [['A',AX,8,AY],['B',AX,7,BY]]){
     for(let n=0;n<cnt;n++){
       const m=n>>1,u0=zy+m*UP,gy=(n%2===1)?u0+S-GH:(n===cnt-1?u0+(S-GH)/2:u0),lab=`${zn}-${String(n+1).padStart(2,'0')}`;
@@ -322,6 +329,10 @@ function ironHall(){
         const y0=oy+QDp;                                // 중앙 4개의 시작 y
         for(let c=0;c<2;c++)for(let t=0;t<4;t++){const wx=colx[c],wy=y0+t*QL;
           addI(wx+QDp+wy+QL,qtab(wx,wy,QDp,QL,c*4+t,zn));}
+        for(let t=0;t<4;t++){const yy=y0+t*QL,kk=colx[1]+yy+QL+.001;                   // 두 줄 사이에 선 규격서 보드(4구간)
+          addI(kk,bx(colx[1]-.03,yy,.06,QL,17,'#e9edf0',11.6)+bx(colx[1]+.03,yy+.1,.02,.35,7,['#ffffff','#bfe3ff','#ffe9a8','#d4f5d4'][t],17.5)+bx(colx[1]+.03,yy+.55,.02,.3,6,['#ffe9a8','#ffffff','#d4f5d4','#bfe3ff'][t],18));}
+        {const px=colx[0]-.8,py=oy+.2;                                               // 폴대 위 TV
+          addI(px+py+.6,bx(px,py,.06,.06,36,'#3a4150')+bx(px-.28,py-.02,.62,.06,14,'#202938',30)+bx(px-.23,py+.04,.52,.02,10,'#6fb3ff',32));}
         const capW=1.3,capX=ox+.05+QDp-capW/2;           // 90° 회전: 가로 방향, 중앙 4개에 맞댐
         addI(capX+capW+oy+QDp,qtab(capX,oy,capW,QDp,4,zn));
         addI(capX+capW+y0+4*QL+QDp,qtab(capX,y0+4*QL,capW,QDp,9,zn));
