@@ -98,6 +98,31 @@ for dept in LINE_DEPTS:
     lines.sort(key=lambda x: (not x['line'].isdigit(), int(x['line']) if x['line'].isdigit() else 0, x['line']))
     out['lines'][dept] = lines
 
+# ---- 라인별 아웃풋(Daily Output & B.E.P): 가장 최근 일자 + 최근 영업일 이력 ----
+K2 = 'window.__EMBEDDED_LINE_OUTPUT_DATA__ = '
+j = s.find(K2)
+out['output'] = None
+if j >= 0:
+    lo, _ = json.JSONDecoder().raw_decode(s, j + len(K2))
+    dr = lo.get('daily_records') or {}
+    days = sorted(dr)
+    if days:
+        last = days[-1]
+        lines = {}
+        for r in dr[last]:
+            ln = str(r.get('line', '')).strip()
+            if not ln.isdigit(): continue
+            hist = []
+            for dy in days[-6:]:
+                for q in dr[dy]:
+                    if str(q.get('line')) == ln:
+                        hist.append({'date': dy, 'target': q.get('target'), 'actual': q.get('actual'), 'rate': q.get('rate')})
+            lines[str(int(ln))] = {'style': r.get('style'), 'item': r.get('item_id'), 'buyer': r.get('buyer'),
+                                   'target': r.get('target'), 'actual': r.get('actual'), 'rate': r.get('rate'),
+                                   'hourT': r.get('hourly_target'), 'hourA': r.get('hourly_actual'),
+                                   'balance': r.get('balance'), 'bep': r.get('bep_pct'), 'hist': hist}
+        out['output'] = {'date': last, 'lines': lines}
+
 with open(OUT, 'w', encoding='utf-8') as f:
     f.write('window.FACTORY_DATA=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print('wrote', OUT, os.path.getsize(OUT), 'bytes')
@@ -105,3 +130,4 @@ for k, v in out['depts'].items():
     print(k, 'HC', v['hc'], 'audited', v['audited'], 'PASS', v['pass'], 'FAIL', v['fail'], 'insp', v['insp'], 'def', v['def'])
 for k, v in out['lines'].items():
     print(k, 'lines', [x['line'] for x in v])
+print('output', out['output'] and (out['output']['date'], len(out['output']['lines'])))

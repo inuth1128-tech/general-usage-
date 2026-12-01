@@ -49,7 +49,7 @@ details{background:#f4f6fa;border-radius:8px;padding:6px 10px;margin:6px 0;font-
 details summary{cursor:pointer;font-weight:700}
 .dh{margin:6px 8px 0}.dh h3{margin:6px 8px 0;font-size:14px;color:#101727}.dh h3 small{font-weight:400;color:#2b3550;margin-left:6px}
 #depts .scroll svg{min-width:760px;max-width:1100px}
-.wk,.lq{cursor:pointer}.wk:hover,.lq:hover{filter:brightness(1.18)}
+.wk,.lq,.lm{cursor:pointer}.wk:hover,.lq:hover,.lm:hover{filter:brightness(1.18)}
 #wcard{position:fixed;right:14px;bottom:62px;width:290px;background:#0f1626f2;border:1px solid #33456a;border-radius:12px;padding:12px 14px;z-index:20;box-shadow:0 8px 28px #0008;font-size:13px}
 #wcard h4{margin:0 24px 6px 0;font-size:14px}#wcard .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#9fb0cd;font-size:18px;cursor:pointer}
 #wcard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0}#wcard dt{color:#9fb0cd}#wcard dd{margin:0;text-align:right}
@@ -240,12 +240,14 @@ function deptPersons(dept){                               // 정원만큼(오딧
 const lineRes=(dept,n)=>{const L=DATA&&DATA.lines[dept];return L?L.find(l=>l.line===String(n)):null;};
 // End Line / Final 리포트는 불량이 발견된 건만 적혀 있어(1건 = 검사 1·불량 1) 불량률로 PASS/FAIL을 가를 수 없음 → 발견 건수를 열지도로 표시
 const lineMax=d=>Math.max(1,...((DATA&&DATA.lines[d])||[]).map(l=>l.def||0));
-const heat=(v,mx)=>{const t=Math.min(1,v/mx),a=[255,233,168],b=[239,83,80];return 'rgb('+a.map((c,i)=>Math.round(c+(b[i]-c)*t)).join(',')+')';};
+const heat=(v,mx)=>{const t=Math.min(1,v/mx),a=[255,233,168],b=[239,83,80];return '#'+a.map((c,i)=>Math.round(c+(b[i]-c)*t).toString(16).padStart(2,'0')).join('');};
+const lineOut=n=>DATA&&DATA.output?DATA.output.lines[String(n)]:null;
+const outCol=r=>r==null?'#6b7280':r>=1?'#35c46a':r>=.9?'#9bd35a':r>=.8?'#f2b84b':'#ef5350';
 
 /* ---------- 봉제반 홀: 중앙 통로 + A존 12라인 / B존 12라인, 라인당 앞 13대 + 2대 간격 + 뒤 18대, 끝에 Endline QC 4테이블 ---------- */
 const LINES_PER_ZONE=12,FRONT=13,GAP=2,REAR=18,PER_LINE=FRONT+REAR;
 function hall(){
-  const X0=.9,PS=.59,PY=1.3,Y1=1.4,SLOTS_N=FRONT+GAP+REAR,XQ=X0+SLOTS_N*PS+.5,QL=1.35;
+  const X0=.9,PS=.59,PY=1.3,Y1=1.4,SLOTS_N=FRONT+GAP+REAR,XQ=X0+SLOTS_N*PS+.5+1.7,QL=1.35;
   const XW=XQ+2*QL+.8,rows=LINES_PER_ZONE*2+1,YD=Y1+rows*PY+.8;
   const rollC=['#e4572e','#3a86ff','#f4b400','#2ec4b6','#8a5cf6','#ef476f','#8bc34a','#f5f5f0'];
   const out=shell(XW,YD,`봉제반 · 24라인 × 31대 (A존 12 / B존 12)`,12.5);
@@ -273,6 +275,16 @@ function hall(){
     for(let i=0;i<PER_LINE;i++){const x=xOf(i)+(PS-.4)/2;machines++;
       s+=`<g data-m="1" data-line="${L+1}">`+box(x,by+.3,.4,.34,3,colr('#d9dde5'),12.1)+box(x+.03,by+.36,.12,.22,10,colr('#aeb6c4'),15)+box(x+.03,by+.36,.34,.22,2.6,colr('#c3cad6'),22.5)+box(x+.3,by+.45,.07,.07,3.2,colr(rollC[(i+L)%8]),25)+`</g>`;}
     const LR=lineRes('End Line',L+1),lfill=!DATA?'#fff3a8':LR?heat(LR.def,lineMax('End Line')):'#cfd5de';
+    {const ex=X0+SLOTS_N*PS+.12,EL=1.3,O=lineOut(L+1);                       // 마지막 미싱과 Endline QC 사이의 추가 테이블 + 아웃풋 모니터
+      s+=box(ex+.05,by+.25,.1,.5,10.5,colr('#9aa3b2'))+box(ex+EL-.2,by+.25,.1,.5,10.5,colr('#9aa3b2'))+box(ex,by+.2,EL,.6,1.6,colr('#eceef2'),10.5);
+      const mx=ex+.3,my=by+.36,mw=.95,mh=16,mz=27,yf=my+.07;
+      const pt=(x,z)=>P(x,yf,z),rate=O?O.rate:null,col=outCol(rate);
+      s+=`<g class="lm" data-line="${L+1}">`+box(mx+mw/2-.03,my+.08,.06,.06,mz-12.1,colr('#3a4150'),12.1)+box(mx,my,mw,.07,mh,colr('#1b2230'),mz)
+        +poly([pt(mx+.04,mz+2),pt(mx+mw-.04,mz+2),pt(mx+mw-.04,mz+mh-2),pt(mx+.04,mz+mh-2)],'#0d2238')
+        +poly([pt(mx+.08,mz+3),pt(mx+.08+(mw-.16)*Math.min(1,rate||0),mz+3),pt(mx+.08+(mw-.16)*Math.min(1,rate||0),mz+6),pt(mx+.08,mz+6)],col)
+        +(()=>{const q=pt(mx+.08,mz+12);return `<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="5.2" font-weight="800" fill="#fff">L${L+1} ${O?O.actual.toLocaleString():'-'}</text>`;})()
+        +(()=>{const q=pt(mx+.08,mz+7.4);return `<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="4.6" font-weight="700" fill="${col}">${O&&rate!=null?(rate*100).toFixed(0)+'%':'데이터 없음'}</text>`;})()
+        +`</g>`;}
     s+=floorText(.05,by+.85,'L'+String(L+1).padStart(2,'0'),8,LR&&LR.def>=lineMax('End Line')*.6?'#b3262c':'#2b3550');
     // Endline QC: 라인 끝에 2개 연이어 + 맞은편 2개 = 4테이블
     const qrow=(yo,rowId)=>{for(let k=0;k<2;k++){const x=XQ+k*QL;qcTables++;
@@ -281,6 +293,7 @@ function hall(){
         +box(x,by+yo,QL-.05,.5,1.6,colr('#f4f6f9'),10.5)+box(x+.03,by+yo+.03,QL-.11,.44,.5,colr('#e1f1ff'),12.1)
         +box(x+.18,by+yo+.1,QL-.42,.3,1.2,colr(lfill),12.6)+`</g>`;}};
     qrow(.02,'a');
+    s+=box(XQ-.04,by+.54,.05,.09,34,colr('#c3c9d3'))+box(XQ+2*QL-.1,by+.54,.05,.09,34,colr('#c3c9d3'))+box(XQ-.04,by+.55,2*QL,.05,1.6,colr('#c3c9d3'),32.4);   // 보드 기둥 + 상단 레일
     s+=box(XQ,by+.56,2*QL-.05,.05,18,colr('#e9edf0'),11.6);            // 테이블 사이에 선 규격서 보드
     for(let q=0;q<4;q++)s+=box(XQ+.1+q*.47,by+.61,.36,.02,7,colr(['#ffffff','#bfe3ff','#ffe9a8','#d4f5d4'][q]),17.5);
     qrow(.72,'b');
@@ -398,7 +411,10 @@ ${x.audited>x.hc?`<div class="warn">오딧된 ID가 정원보다 ${x.audited-x.h
     ORDER.map(d=>{const x=DATA.depts[d];return `<tr><td>${d}</td><td>${x.hc}</td>`+days.map(dy=>{const c=x.daily[dy];return `<td>${c?`${c.audited} <small>(${x.hc?Math.round(c.audited/x.hc*100):'-'}%)</small>`:'-'}</td>`;}).join('')+'</tr>';}).join('')+'</table></div>';
   // QC 라인별
   const chips=(dept,title)=>{const L=DATA.lines[dept]||[],mx=lineMax(dept);return `<div><h4>${title} · 라인별 불량 발견 건수 (${L.length}개 라인에 리포트 있음)</h4><div class="lchips">`+L.map(l=>`<span class="lc" style="background:${heat(l.def,mx)}" data-line="${esc(l.line)}" data-ldept="${dept}" title="오딧 리포트 ${l.audits}장 · 불량 발견 ${l.def}건">L${esc(l.line)} · ${l.def}건</span>`).join('')+`</div><div class="dnote" style="margin-top:4px">End Line·Final 리포트는 불량이 발견된 건만 적혀 있어 불량률 대신 건수로 표시합니다. 색이 진할수록 많음.</div></div>`;};
-  h+=chips('End Line','End Line QC')+chips('Final','Final QC')+'</div>';
+  h+=chips('End Line','End Line QC')+chips('Final','Final QC');
+  const O=DATA.output;
+  if(O){h+=`<div><h4>라인별 아웃풋 · ${O.date} (Daily Output &amp; B.E.P)</h4><div style="max-height:240px;overflow:auto"><table class="tbl"><tr><th>라인</th><th>스타일</th><th>목표</th><th>실적</th><th>달성률</th></tr>`+Object.keys(O.lines).map(Number).sort((a,b)=>a-b).map(n=>{const o=O.lines[n];return `<tr><td>L${n}</td><td>${esc(o.style||'')}</td><td>${(o.target||0).toLocaleString()}</td><td>${(o.actual||0).toLocaleString()}</td><td><b style="color:${o.rate>=.9?'#1f8f4e':o.rate>=.8?'#9a6a00':'#c62828'}">${o.rate==null?'-':(o.rate*100).toFixed(1)+'%'}</b></td></tr>`;}).join('')+'</table></div><div class="dnote">날짜의 시간별 실적은 진행 중일 수 있습니다(뒤쪽 시간이 0).</div></div>';}
+  h+='</div>';
   // Worst 10
   h+=ORDER.map(d=>{const x=DATA.depts[d],w=x.workers.filter(a=>a.rate!=null).sort((a,b)=>b.rate-a.rate||b.def-a.def).slice(0,10);
     return `<details><summary>${d} · 불량률 Worst 10 작업자 (정원 ${x.hc}명)</summary><table class="tbl"><tr><th>#</th><th>작업자 ID#</th><th>검사</th><th>불량</th><th>불량률</th><th>판정</th><th>오딧</th><th>주요 사유</th></tr>`+
@@ -414,6 +430,11 @@ function showCard(title,rows,res,reasons){
   card.innerHTML=`<button class="x" aria-label="닫기">×</button><h4>${esc(title)} ${res?`<span class="pill ${res}">${res==='NA'?'검사수량 없음':res}</span>`:''}</h4><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${reasons&&reasons.length?`<div style="color:#9fb0cd;font-size:12px">주요 불량 사유</div><div style="font-size:12px">${reasons.map(esc).join('<br>')}</div>`:''}`;
   card.hidden=false;card.querySelector('.x').onclick=()=>card.hidden=true;}
 document.addEventListener('click',e=>{
+  const lm=e.target.closest('.lm');
+  if(lm){const n=lm.dataset.line,o=lineOut(n);
+    if(!o)return showCard(`Line ${n} 아웃풋`,[['데이터','없음']],null);
+    const hr=(o.hourA||[]).map((v,i)=>`${i+1}h ${v}/${(o.hourT||[])[i]??'-'}`).join(' · ');
+    return showCard(`Line ${n} 아웃풋 · ${DATA.output.date}`,[['스타일',esc(o.style||'-')],['목표',(o.target||0).toLocaleString()],['실적',(o.actual||0).toLocaleString()],['달성률',o.rate==null?'-':(o.rate*100).toFixed(1)+'%'],['잔여(Balance)',o.balance]],null,[hr].concat((o.hist||[]).map(h=>`${h.date.slice(5)}  ${(h.actual||0).toLocaleString()} / ${(h.target||0).toLocaleString()}  (${h.rate==null?'-':(h.rate*100).toFixed(0)+'%'})`)));}
   const wk=e.target.closest('.wk'),lq=e.target.closest('.lq,.lc');
   if(wk){const {dept,w}=WK[+wk.dataset.w],dd=DATA.depts[dept];
     if(!w)return showCard(`${dept} · 미수검 작업자`,[['정원',dd.hc+'명'],['W-audit','기간 내 없음']],null);
