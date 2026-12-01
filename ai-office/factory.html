@@ -256,14 +256,14 @@ function hall(){
   out.push(poly([P(0,ay-.35),P(XW,ay-.35),P(XW,ay+PY-.35),P(0,ay+PY-.35)],'#8d96a6'));
   for(const yy of [ay-.35,ay+PY-.35-.06])out.push(poly([P(0,yy),P(XW,yy),P(XW,yy+.06),P(0,yy+.06)],'#e8b923'));
   out.push(floorText(XW/2-2,ay+.45,'중앙 통로',11,'#1f2937'));
-  out.push(floorText(.6,Y1-.75,'A존 (L01–L12)',9,'#1f2937'));
-  out.push(floorText(.6,Y1+(aisleRow+1)*PY-.75,'B존 (L13–L24)',9,'#1f2937'));
+  out.push(floorText(.6,Y1-.75,'B존 (L24–L13)',9,'#1f2937'));
+  out.push(floorText(.6,Y1+(aisleRow+1)*PY-.75,'A존 (L12–L01)',9,'#1f2937'));
   out.push(floorText(XQ,Y1-.7,'Endline QC',8,'#0f5132'));
   out.push(floorText(XQ,Y1+(aisleRow+1)*PY-.7,'Endline QC',8,'#0f5132'));
   const xOf=i=>X0+(i<FRONT?i:i+GAP)*PS;                 // i번째 미싱의 x
   let machines=0,qcTables=0,body='';
-  for(let L=0;L<LINES_PER_ZONE*2;L++){
-    const row=L<LINES_PER_ZONE?L:L+1,by=Y1+row*PY;let s='';
+  for(let pos=0;pos<LINES_PER_ZONE*2;pos++){                       // 화면에서 뒤(오른쪽)→앞(왼쪽) 순서로 그림: 24반이 가장 오른쪽, 1반이 가장 왼쪽
+    const L=LINES_PER_ZONE*2-1-pos,row=pos<LINES_PER_ZONE?pos:pos+1,by=Y1+row*PY;let s='';
     const shirt=['#6aa8e0','#6aa8e0','#7bb6e8','#5f9fd8'][L%4];
     for(let i=0;i<PER_LINE;i++){const g=P(xOf(i)+PS/2,by,0),k=(i+L)%3;
       s+=`<rect x="${(g[0]-3.8).toFixed(1)}" y="${(g[1]-18).toFixed(1)}" width="7.6" height="10" rx="3" fill="${shirt}"/><circle cx="${g[0].toFixed(1)}" cy="${(g[1]-21.5).toFixed(1)}" r="3.4" fill="${SKIN[k]}"/><path d="M${(g[0]-3.5).toFixed(1)},${(g[1]-22).toFixed(1)} a3.5,3.5 0 0 1 7,0 q-3.5,-1.6 -7,0z" fill="${HAIR[k]}"/>`;}
