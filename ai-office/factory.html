@@ -361,15 +361,33 @@ document.getElementById('iron').innerHTML=ironHall();
 
 
 /* ---------- 후공정 부서(Washing QC · Folding · Vacuum · Spec QC): 정원만큼 작업자, W-audit 결과로 색칠 ---------- */
-const DEPT_CFG=[['Washing QC','워싱 QC',{T:12,seats:5,cols:2}],['Folding','폴딩',{T:8,seats:9,cols:2}],['Vacuum','Vacuum',{T:6,seats:3,cols:2}],['Spec QC','Spec QC',{T:9,seats:5,cols:3}]];
+const DEPT_CFG=[['Washing QC','워싱 QC',{T:12,seats:5,cols:2,equip:'wash',note:' · 세탁기 100kg 2대 · 탈수기 2대 · 건조기 14대'}],['Folding','폴딩',{T:8,seats:9,cols:2}],['Vacuum','Vacuum',{T:6,seats:3,cols:2}],['Spec QC','Spec QC',{T:9,seats:5,cols:3}]];
 function deptHall(dept,label,cfg){
   const dd=DATA&&DATA.depts[dept],hc=dd?dd.hc:0,persons=deptPersons(dept)||[];
   const {T,seats,cols}=cfg,TL=Math.ceil(seats/2)*1.0+.3,TD=.6,PITCH=2.5,CG=1.5;
-  const rowsN=Math.ceil(T/cols),XW=1.0+cols*(TL+CG),YD=2.4+rowsN*PITCH+.4;
+  const TY0=cfg.equip?7.8:2.4;                                   // 세탁 설비가 있으면 테이블을 뒤로 밀어 설비 구역 확보
+  const rowsN=Math.ceil(T/cols),XW=1.0+cols*(TL+CG),YD=TY0+rowsN*PITCH+.4;
   const out=shell(XW,YD,`${label} · 정원 ${hc}명`,Math.max(4,Math.min(XW-1.5,9)));
   const items=[],spots=[];const addI=(d,sv)=>items.push({d,s:sv});
+  if(cfg.equip==='wash'){                                          // 워싱 설비: 세탁기(100kg) 2 · 탈수기 2 · 건조기 14
+    const disc=(cx,y,cz,rx,rz,fill)=>{const pts=[];for(let k=0;k<26;k++){const a=2*Math.PI*k/26;pts.push(P(cx+rx*Math.cos(a),y,cz+rz*Math.sin(a)));}return poly(pts,fill);};
+    const txt=(x,y,z,t,sz,fill)=>{const q=P(x,y,z);return `<text transform="matrix(1,.5,0,1,${q[0].toFixed(1)},${q[1].toFixed(1)})" ${FONT} font-size="${sz}" font-weight="800" fill="${fill}">${t}</text>`;};
+    for(let k=0;k<2;k++){const x=.8+k*2.7,y=.5,w=2.3,d=1.9,h=40;                       // 세탁기 100kg
+      addI(x+w+y+d,box(x,y,w,d,h,colr('#c3cfdb'))+box(x,y+d-.05,w,.05,6,colr('#7d8da0'))
+        +disc(x+w*.45,y+d+.01,20,.6,15,'#46586f')+disc(x+w*.45,y+d+.01,20,.46,11.5,'#8fbbe0')+disc(x+w*.45-.12,y+d+.01,23,.2,4,'#cfe6f7')
+        +box(x+w-.75,y+d-.2,.6,.22,7,colr('#2f4560'),h-9)+txt(x+.12,y+d+.01,h-6,'100kg',5,'#2f4560'));}
+    for(let k=0;k<2;k++){const x=6.3+k*1.8,y=.7,w=1.4,d=1.4,h=26;                      // 탈수기
+      const c=P(x+w/2,y+d/2,h);
+      addI(x+w+y+d,box(x,y,w,d,h,colr('#9fb2c6'))+`<ellipse cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" rx="21" ry="10.5" fill="#6f869e"/><ellipse cx="${c[0].toFixed(1)}" cy="${(c[1]+1).toFixed(1)}" rx="15" ry="7.5" fill="#3f5168"/>`
+        +box(x+.3,y+d-.05,.8,.06,6,colr('#2f4560'),8)+txt(x+.1,y+d+.01,h-4,'탈수기',4.4,'#2f4560'));}
+    for(let r=0;r<2;r++)for(let i=0;i<7;i++){const x=.8+i*1.35,y=3.1+r*1.8,w=1.25,d=1.4,h=36;       // 건조기 14대
+      addI(x+w+y+d,box(x,y,w,d,h,colr('#eef0f3'))+disc(x+w/2,y+d+.01,17,.4,10.5,'#aab3bf')+disc(x+w/2,y+d+.01,17,.3,7.8,'#7f95ad')
+        +box(x+.15,y+d-.04,w-.3,.05,5,colr('#4a90d9'),27)+box(x+w/2-.2,y-.28,.4,.3,8,colr('#9aa3b2'),h));}
+    out.push(floorText(.8,2.78,'세탁기 100kg × 2 · 탈수기 × 2',6,'#2b3550'));
+    out.push(floorText(.8,7.45,'건조기 × 14',6,'#2b3550'));
+  }
   for(let t=0;t<T;t++){
-    const tx=1.0+(t%cols)*(TL+CG),ty=2.4+Math.floor(t/cols)*PITCH;
+    const tx=1.0+(t%cols)*(TL+CG),ty=TY0+Math.floor(t/cols)*PITCH;
     let sv='';for(const lx of [tx+.1,tx+TL-.2])sv+=box(lx,ty+.1,.1,.4,10.5,colr('#9aa3b2'));
     sv+=box(tx,ty,TL,TD,1.6,colr('#eceef2'),10.5);
     addI(tx+TL+ty+TD,sv);
@@ -381,7 +399,7 @@ function deptHall(dept,label,cfg){
 }
 if(DATA){
   document.getElementById('depts').innerHTML=DEPT_CFG.map(([d,l,c])=>{const dd=DATA.depts[d];
-    return `<div class="dh"><h3>${l} <small>정원 ${dd.hc}명 · 오딧된 ID ${dd.audited}명${dd.audited>dd.hc?` (정원 초과 ${dd.audited-dd.hc})`:''}</small></h3><div class="scroll">${deptHall(d,l,c)}</div></div>`;}).join('');
+    return `<div class="dh"><h3>${l} <small>정원 ${dd.hc}명 · 오딧된 ID ${dd.audited}명${dd.audited>dd.hc?` (정원 초과 ${dd.audited-dd.hc})`:''}${c.note||''}</small></h3><div class="scroll">${deptHall(d,l,c)}</div></div>`;}).join('');
   document.getElementById('deptInfo').textContent='색 = W-audit 결과 (초록 PASS · 빨강 FAIL · 노랑 검사수량 없음 · 회색 기간 내 미수검). 자리 배치는 임의(대시보드에 좌석 정보 없음)';
 }else document.getElementById('deptInfo').textContent='factory_data.js 없음 — build_factory_data.py 로 생성하세요';
 
