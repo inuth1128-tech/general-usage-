@@ -231,8 +231,8 @@ const pct=x=>x==null?'-':(x*100).toFixed(2)+'%';
 const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const WK=[];                                              // 클릭 시 카드에 보여줄 작업자 목록
 function workerFig(x,y,k,dept,w){                         // w=null 이면 기간 내 W-audit 없음(미수검)
-  const key=w?(w.res||'NA'):'UN';WK.push({dept,w});
-  const tip=w?`${dept} #${w.id} · ${w.res||'검사수량 없음'}${w.rate!=null?' · 불량률 '+pct(w.rate):''}`:`${dept} · 기간 내 W-audit 없음`;
+  const key=w&&!w.spare?(w.res||'NA'):'UN';WK.push({dept,w});
+  const tip=w&&w.spare?`${dept} · 정원 외 자리(대시보드에 해당 작업자 없음)`:w?`${dept} #${w.id} · ${w.res||'검사수량 없음'}${w.rate!=null?' · 불량률 '+pct(w.rate):''}`:`${dept} · 기간 내 W-audit 없음`;
   return `<g class="wk" data-w="${WK.length-1}">${stand(x,y,k,RC[key])}<title>${esc(tip)}</title></g>`;}
 function deptPersons(dept){                               // 정원만큼(오딧 ID가 더 많으면 그 수만큼) 사람 목록
   const dd=DATA&&DATA.depts[dept];if(!dd)return null;
@@ -310,8 +310,8 @@ document.getElementById('hall').innerHTML=hall();
    Final QC 그룹(10테이블) = 세로 테이블 4개씩 이어진 줄 2개를 맞댄 8개 + 양 끝에 90° 돌린 1개씩. 테이블마다 작업자 1명. 2개 아이롱 그룹당 1그룹, 그룹 오른쪽 ---------- */
 function ironHall(){
   const IL=1.1,IDp=.58,GAPI=.1,GW=4*IL,GH=2*IDp+GAPI,GP=4.5;
-  const QL=1.0,QDp=.6,QX=GW+1.0,QWID=1.4,ZW=QX+QWID+.4;
-  const S=QDp+4*QL+QDp,UG=2.0,UP=S+UG;               // 한 구역 = 아이롱 2그룹 + Final QC 1그룹이 같은 길이(S)로 열을 맞춤
+  const QL=1.04,QDp=.6,QX=GW+1.0,QWID=1.4,ZW=QX+QWID+.4;
+  const S=5*QL,UG=2.0,UP=S+UG;               // 한 구역 = 아이롱 2그룹 + Final QC 1그룹이 같은 길이(S)로 열을 맞춤
   const AX=1.0,AY=2.2,BY=AY+4*UP+1.4;
   const XW=AX+ZW+.8,YD=BY+4*UP+.2;
   const out=shell(XW,YD,'아이롱 · 120대 + Final QC (A 8그룹 / B 7그룹)',13);
@@ -339,25 +339,20 @@ function ironHall(){
         sets++;
         const ox=gx+QX+.05,oy=u0;     // 블록: 세로 4테이블 + 양끝 가로 2테이블
         const colx=[ox+.05,ox+.05+QDp];                  // 세로 테이블 2줄(맞댐): x폭 QDp
-        const y0=oy+QDp;                                // 중앙 4개의 시작 y
-        for(let c=0;c<2;c++)for(let t=0;t<4;t++){const wx=colx[c],wy=y0+t*QL;
+        const y0=oy;                                    // 세로 테이블 줄의 시작 y (한 줄에 5개)
+        for(let c=0;c<2;c++)for(let t=0;t<5;t++){const wx=colx[c],wy=y0+t*QL;
           addI(wx+QDp+wy+QL,qtab(wx,wy,QDp,QL,c*4+t,zn));}
-        for(let t=0;t<4;t++){const yy=y0+t*QL,kk=colx[1]+yy+QL+.001;                   // 두 줄 사이에 선 규격서 보드(4구간)
-          addI(kk,bx(colx[1]-.03,yy,.06,QL,17,'#e9edf0',11.6)+bx(colx[1]+.03,yy+.1,.02,.35,7,['#ffffff','#bfe3ff','#ffe9a8','#d4f5d4'][t],17.5)+bx(colx[1]+.03,yy+.55,.02,.3,6,['#ffe9a8','#ffffff','#d4f5d4','#bfe3ff'][t],18));}
+        for(let t=0;t<5;t++){const yy=y0+t*QL,kk=colx[1]+yy+QL+.001;                   // 두 줄 사이에 선 규격서 보드(4구간)
+          addI(kk,bx(colx[1]-.03,yy,.06,QL,17,'#e9edf0',11.6)+bx(colx[1]+.03,yy+.1,.02,.35,7,['#ffffff','#bfe3ff','#ffe9a8','#d4f5d4','#ffffff'][t],17.5)+bx(colx[1]+.03,yy+.55,.02,.3,6,['#ffe9a8','#ffffff','#d4f5d4','#bfe3ff','#ffe9a8'][t],18));}
         {const px=colx[0]-.8,py=oy+.2;                                               // 폴대 위 TV
           addI(px+py+.6,bx(px,py,.06,.06,36,'#3a4150')+bx(px-.28,py-.02,.62,.06,14,'#202938',30)+bx(px-.23,py+.04,.52,.02,10,'#6fb3ff',32));}
-        const capW=1.3,capX=ox+.05+QDp-capW/2;           // 90° 회전: 가로 방향, 중앙 4개에 맞댐
-        addI(capX+capW+oy+QDp,qtab(capX,oy,capW,QDp,4,zn));
-        addI(capX+capW+y0+4*QL+QDp,qtab(capX,y0+4*QL,capW,QDp,9,zn));
-        for(let t=0;t<4;t++){stand_(colx[0]-.4,y0+t*QL+QL/2,t+sets,'#6aa8e0');stand_(colx[1]+QDp+.4,y0+t*QL+QL/2,t+sets+2,'#7bb6e8');}
-        stand_(capX+capW/2,oy-.5,sets,'#6aa8e0');
-        addI(capX+capW+y0+4*QL+QDp+1,stand(capX+capW/2,y0+4*QL+QDp+.55,sets+1,'#7bb6e8'));
+        for(let t=0;t<5;t++){stand_(colx[0]-.4,y0+t*QL+QL/2,t+sets,'#6aa8e0');stand_(colx[1]+QDp+.4,y0+t*QL+QL/2,t+sets+2,'#7bb6e8');}   // 한 쪽 5명 + 반대쪽 5명 = 10명
         const lq=P(ox-.2,oy-1.05);
         addI(ox+oy,`<text transform="matrix(1,.5,0,1,${lq[0].toFixed(1)},${lq[1].toFixed(1)})" ${FONT} font-size="8" font-weight="800" fill="#0f5132">Final QC ${zn}-${Math.ceil((n+1)/2)}</text>`);
       }
     }
   }
-  if(DATA){const pp=deptPersons('Iron');ironSpots.forEach((sp,i)=>{if(i<pp.length)addI(sp[0]+sp[1]+.15,workerFig(sp[0],sp[1],sp[2],'Iron',pp[i]));});}
+  if(DATA){const pp=deptPersons('Iron');ironSpots.forEach((sp,i)=>{addI(sp[0]+sp[1]+.15,workerFig(sp[0],sp[1],sp[2],'Iron',i<pp.length?pp[i]:{spare:true}));});}
   items.sort((a,b)=>a.d-b.d);
   document.getElementById('ironInfo').textContent=`아이롱 ${irons}대 (A 8그룹 64 + B 7그룹 56, 그룹당 8대) · Final QC ${sets}그룹 × 10 = ${fq}테이블 (테이블마다 작업자 1명)`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-YD*32-60} -110 ${((XW+YD)*32+80).toFixed(0)} ${((XW+YD)*16+190).toFixed(0)}">${out.join('')}${items.map(o=>o.s).join('')}</svg>`;
@@ -437,6 +432,7 @@ document.addEventListener('click',e=>{
     return showCard(`Line ${n} 아웃풋 · ${DATA.output.date}`,[['스타일',esc(o.style||'-')],['목표',(o.target||0).toLocaleString()],['실적',(o.actual||0).toLocaleString()],['달성률',o.rate==null?'-':(o.rate*100).toFixed(1)+'%'],['잔여(Balance)',o.balance]],null,[hr].concat((o.hist||[]).map(h=>`${h.date.slice(5)}  ${(h.actual||0).toLocaleString()} / ${(h.target||0).toLocaleString()}  (${h.rate==null?'-':(h.rate*100).toFixed(0)+'%'})`)));}
   const wk=e.target.closest('.wk'),lq=e.target.closest('.lq,.lc');
   if(wk){const {dept,w}=WK[+wk.dataset.w],dd=DATA.depts[dept];
+    if(w&&w.spare)return showCard(`${dept} · 정원 외 자리`,[['정원',dd.hc+'명'],['오딧된 ID',dd.audited+'명'],['설명','아이롱 테이블 120석 중 대시보드 인원(정원·오딧 ID)을 넘는 자리']],null);
     if(!w)return showCard(`${dept} · 미수검 작업자`,[['정원',dd.hc+'명'],['W-audit','기간 내 없음']],null);
     return showCard(`${dept} · 작업자 ID# ${w.id}`,[['소속 정원',dd.hc+'명'],['오딧 횟수',w.audits+'회'],['오딧 일수',w.days.length+'일 (최근 '+w.days[w.days.length-1]+')'],['검사 수량',w.insp],['불량 수량',w.def],['불량률',pct(w.rate)],['테이블',w.table||'-']],w.res||'NA',w.reasons);}
   if(lq){const dept=lq.dataset.ldept||'End Line',n=lq.dataset.line,l=lineRes(dept,n);
